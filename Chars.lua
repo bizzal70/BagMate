@@ -1,0 +1,125 @@
+local _, ns = ...
+
+-- Your characters: what each one keeps in the bank, as last seen.
+--
+-- Nothing crosses realms or factions: every list here is this realm's (the
+-- server number in the character's GUID) and this faction's only. Characters
+-- and their banks come from BankMate's own records and, when it is installed,
+-- AltGlance's, whichever is the newer.
+--
+-- Saved: db.chars[guid] = { fullName, faction, classFile, bank = { seen,
+-- items = { [id] = n }, slots, used } }, db.links[id] = link.
+
+local Usable = ns.Usable
+
+function ns.MyKey()
+    local guid = UnitGUID and UnitGUID("player")
+    return Usable(guid) and type(guid) == "string" and guid or nil
+end
+
+local function Server(key)
+    return type(key) == "string" and key:match("^Player%-(%d+)%-") or nil
+end
+
+function ns.MyFaction()
+    local faction = UnitFactionGroup and UnitFactionGroup("player")
+    return Usable(faction) and faction or nil
+end
+
+-- This realm and faction, as one key.
+function ns.Side()
+    return (Server(ns.MyKey()) or "?") .. "|" .. (ns.MyFaction() or "?")
+end
+
+local function FullName()
+    if GetUnitName then
+        local ok, text = pcall(GetUnitName, "player", true)
+        if ok and Usable(text) and type(text) == "string" and text ~= "" then return text end
+    end
+    local first, second = UnitName and UnitName("player")
+    if Usable(first) and Usable(second) and type(second) == "string" and second ~= "" then return first .. " " .. second end
+    return Usable(first) and first or nil
+end
+
+function ns.RecordMe()
+    local key = ns.MyKey()
+    if not (key and ns.db) then return end
+    ns.db.chars = type(ns.db.chars) == "table" and ns.db.chars or {}
+    local record = ns.db.chars[key] or {}
+    ns.db.chars[key] = record
+    local _, class = nil, nil
+    if UnitClass then _, class = UnitClass("player") end
+    record.fullName = FullName() or record.fullName
+    record.faction = ns.MyFaction() or record.faction
+    record.classFile = Usable(class) and class or record.classFile
+    return record
+end
+
+local function Glance()
+    local chars = type(AltGlanceDB) == "table" and AltGlanceDB.chars
+    return type(chars) == "table" and chars or {}
+end
+
+-- What a character keeps in the bank, as last known: { items, seen }.
+function ns.BankOf(key)
+    local own = ns.db.chars and ns.db.chars[key] and ns.db.chars[key].bank
+    local other = Glance()[key]
+    local items = type(other) == "table" and type(other.bankItems) == "table" and other.bankItems
+    if items and (not own or (tonumber(other.bankSeen) or 0) > (tonumber(own.seen) or 0) + 5) then
+        return { items = items, seen = other.bankSeen }
+    end
+    return own
+end
+-- What a character carries, from AltGlance (or nil).
+function ns.BagsOf(key)
+    local other = Glance()[key]
+    return type(other) == "table" and type(other.bagItems) == "table" and other.bagItems or nil
+end
+
+-- Your other characters here, by name.
+function ns.Characters()
+    local me, faction, server = ns.MyKey(), ns.MyFaction(), Server(ns.MyKey())
+    local found, list = {}, {}
+    if not (me and faction and server and ns.db) then return list end
+    local mine = (ns.db.chars and ns.db.chars[me] or {}).fullName or FullName()
+    local function Take(key, record)
+        if found[key] or key == me or type(record) ~= "table" then return end
+        if Server(key) ~= server or record.faction ~= faction then return end
+        local full = record.fullName
+        if type(full) ~= "string" or full == "" or full == mine then return end
+        found[key] = true
+        list[#list + 1] = { key = key, fullName = full, classFile = record.classFile, level = record.level }
+    end
+    for key, record in pairs(ns.db.chars or {}) do Take(key, record) end
+    for key, record in pairs(Glance()) do Take(key, record) end
+    table.sort(list, function(a, b) return a.fullName < b.fullName end)
+    return list
+end
+
+function ns.KeepLink(id, link)
+    if type(link) ~= "string" then return end
+    ns.db.links = type(ns.db.links) == "table" and ns.db.links or {}
+    ns.db.links[id] = link
+end
+
+-- An item's name, icon and quality, from the game or the links noted.
+function ns.ItemFacts(id)
+    local name, icon, quality
+    if C_Item and C_Item.GetItemInfo then
+        local ok, itemName, _, itemQuality = pcall(C_Item.GetItemInfo, id)
+        if ok and Usable(itemName) then name, quality = itemName, itemQuality end
+    end
+    if C_Item and C_Item.GetItemIconByID then
+        local ok, texture = pcall(C_Item.GetItemIconByID, id)
+        if ok then icon = texture end
+    end
+    local link = (type(ns.db.links) == "table" and ns.db.links[id])
+        or (type(AltGlanceDB) == "table" and type(AltGlanceDB.itemLinks) == "table" and AltGlanceDB.itemLinks[id])
+    if not name and type(link) == "string" then name = link:match("%[(.-)%]") end
+    return name or ("item " .. tostring(id)), icon, quality
+end
+
+
+local events = CreateFrame("Frame")
+pcall(events.RegisterEvent, events, "PLAYER_LOGIN")
+events:SetScript("OnEvent", function() if ns.db then ns.Try("RecordMe", ns.RecordMe) end end)

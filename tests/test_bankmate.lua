@@ -1,0 +1,270 @@
+-- BankMate's own logic against the fake API in wow_stub.lua.
+
+local clock = 1800000000
+time = function() return clock end
+PLAYER_GUID = "Player-1-0001"
+GetUnitName = function() return "Mine Wolf" end
+UnitClass = function() return "Hunter", "HUNTER" end
+UNITS.player = { name = "Mine" }
+GetMoney = function() return 5000 end
+local calls = {}
+local function Last(name) for i = #calls, 1, -1 do if calls[i][1] == name then return calls[i] end end end
+local function Count(name) local n = 0; for _, call in ipairs(calls) do if call[1] == name then n = n + 1 end end return n end
+
+Enum.BankType = { Character = 0, Guild = 1, Account = 2 }
+Enum.BagIndex = { Accountbanktab = -3, Characterbanktab = -2, Backpack = 0, ReagentBag = 5, CharacterBankTab_1 = 6, CharacterBankTab_2 = 7, CharacterBankTab_3 = 8, AccountBankTab_1 = 15 }
+
+local INFO = { [2589] = { "Linen Cloth", 7, 5, 20 }, [2770] = { "Copper Ore", 7, 7, 20 }, [50] = { "Bread", 0, 0, 20 }, [60] = { "Quest Thing", 12, 0, 1 },
+    [70] = { "Small Bag", 1, 0, 1 }, [80] = { "Sword", 2, 7, 1 } }
+local SIZE, box = {}, {}
+local function Put(bag, slot, id, count) box[bag][slot] = { itemID = id, stackCount = count, quality = 1, iconFileID = 1, hyperlink = "|h[" .. INFO[id][1] .. "]|h" } end
+local function Reset()
+    SIZE = { [0] = 16, [6] = 24, [7] = 6, [8] = 0, [-2] = 3, [1] = 0, [2] = 0, [3] = 0, [4] = 0, [5] = 0 }
+    box = {}
+    for bag in pairs(SIZE) do box[bag] = {} end
+    Put(0, 1, 2589, 20) Put(0, 2, 2589, 7) Put(0, 3, 2770, 5) Put(0, 4, 50, 3) Put(0, 5, 60, 1) Put(0, 6, 70, 1) Put(0, 7, 80, 1)
+    Put(6, 1, 2589, 15) Put(6, 2, 2770, 20) Put(7, 1, 2770, 10) Put(-2, 2, 70, 1)
+end
+Reset()
+local cursor
+local dead, slow = false, nil
+local function Free(bag) local n = SIZE[bag] or 0; for _ in pairs(box[bag] or {}) do n = n - 1 end return n end
+local function Store(bags, id, n)
+    for _, bag in ipairs(bags) do for s = 1, SIZE[bag] do local i = box[bag][s]; if i and i.itemID == id and n > 0 then local add = math.min(n, INFO[id][4] - i.stackCount); i.stackCount, n = i.stackCount + add, n - add end end end
+    for _, bag in ipairs(bags) do for s = 1, SIZE[bag] do if n > 0 and not box[bag][s] then Put(bag, s, id, n); n = 0 end end end
+    return n
+end
+C_Container = {
+    GetContainerNumSlots = function(b) return SIZE[b] or 0 end,
+    GetContainerNumFreeSlots = function(b) return Free(b), 0 end,
+    GetContainerItemInfo = function(b, s) return box[b] and box[b][s] or nil end,
+    UseContainerItem = function(b, s, ...)
+        calls[#calls + 1] = { "Use", b, s, ... }
+        assert(BANK_IS_OPEN, "used a thing with the bank closed")
+        if dead then return end
+        local item = box[b][s]
+        local left = Store(b >= 6 and { 0 } or { 6, 7 }, item.itemID, item.stackCount)
+        if left == 0 then box[b][s] = nil else item.stackCount = left end
+    end,
+    SplitContainerItem = function(b, s, n) calls[#calls + 1] = { "Split", b, s, n }; cursor = { b, s, n } end,
+    PickupContainerItem = function(b, s)
+        calls[#calls + 1] = { "Pickup", b, s }
+        if not cursor then if box[b][s] then cursor = { b, s } end return end
+        local from = box[cursor[1]][cursor[2]]
+        local n = cursor[3] or from.stackCount
+        if box[b][s] and box[b][s].itemID == from.itemID then box[b][s].stackCount = box[b][s].stackCount + n elseif not box[b][s] then Put(b, s, from.itemID, n) else return end
+        from.stackCount = from.stackCount - n
+        if from.stackCount <= 0 then box[cursor[1]][cursor[2]] = nil end
+        cursor = nil
+    end,
+    SortBank = function(kind) calls[#calls + 1] = { "Sort", kind } end,
+}
+C_Item = { GetItemInfoInstant = function(id) return id, "", "", "", 1, INFO[id][2], INFO[id][3] end, GetItemInfo = function(id) return INFO[id] and INFO[id][1], "", 1 end,
+    GetItemMaxStackSizeByID = function(id) return INFO[id][4] end }
+CursorHasItem = function() return cursor ~= nil end
+ClearCursor = function() cursor = nil end
+Screenshot, ReloadUI = function() end, function() end
+local bought = 3
+C_Bank = {
+    CanViewBank = function(kind) return kind == 0 end, CanUseBank = function() return true end,
+    FetchPurchasedBankTabIDs = function(kind) if kind ~= 0 then return {} end local t = {}; for i = 1, bought do t[i] = 5 + i end return t end,
+    FetchNumPurchasedBankTabs = function() return bought end, FetchMaxNumBankTabs = function() return 5 end,
+    FetchNextPurchasableBankTabData = function() return { tabCost = 1000, canAfford = true } end,
+    CloseBankFrame = function() calls[#calls + 1] = { "Close" } end,
+}
+AltGlanceDB = { chars = {
+    ["Player-1-0002"] = { fullName = "Bank Wolf", faction = "Alliance", classFile = "MAGE", bankItems = { [2770] = 33 }, bagItems = { [2589] = 4 }, bankSeen = clock - 100 },
+    ["Player-1-0003"] = { fullName = "Horde Alt", faction = "Horde", bankItems = { [2770] = 99 } },
+    ["Player-2-0004"] = { fullName = "Other Realm", faction = "Alliance", bankItems = { [2770] = 98 } },
+} }
+
+BankFrame = CreateFrame("Frame")
+BankFrame:Hide()
+local ns = LoadAddon(ADDON_DIR, "BankMate")
+local function check(cond, what) if not cond then error("CHECK FAILED: " .. what, 2) end; io.write("pass  ", what, "\n") end
+local function RunAfters() local list = AFTERS; AFTERS = {}; for _, fn in ipairs(list) do fn() end end
+local H = ns.H
+local function Frame(test) for _, f in ipairs(Frames()) do if f.__shown and test(f) then return f end end end
+local function Words(f) local label = rawget(f, "label"); return label and type(label.__text) == "string" and label.__text or "" end
+local function ByLabel(start) return Frame(function(f) return Words(f):sub(1, #start) == start and f.__scripts.OnClick end) or error("no button starting " .. start, 2) end
+local function Click(button) assert(button.allowed ~= false, "pressed a greyed-out button: " .. Words(button)); button.__scripts.OnClick(button) end
+local function Row(words, test)
+    for _, f in ipairs(Frames()) do
+        if rawget(f, "item") and rawget(f, "name") and f.name.__text and f.name.__text:find(words, 1, true) and f.__shown and (not test or test(f.item)) then return f end
+    end
+    error("no row says " .. words, 2)
+end
+local function In(where) return function(item) return item.where == where end end
+local function Said(words) return Frame(function(f) return rawget(f, "__text") and f.__text:find(words, 1, true) end) ~= nil end
+local function Pump(n) for _, f in ipairs(Frames()) do if f.__scripts.OnUpdate and rawget(f, "wait") then for _ = 1, n or 60 do NOW = NOW + 0.2; f.__scripts.OnUpdate(f, 0.2) end end end end
+local function Total(bags, id) local n = 0; for _, b in ipairs(bags) do for _, i in pairs(box[b]) do if i.itemID == id then n = n + i.stackCount end end end return n end
+local BAGS, BANK = { 0 }, { 6, 7 }
+
+Fire("ADDON_LOADED", "BankMate")
+Fire("PLAYER_LOGIN")
+check(#ns.Characters() == 1, "only characters on this realm and faction")
+BANK_IS_OPEN = true
+BankFrame:Show()
+Fire("BANKFRAME_OPENED")
+RunAfters()
+check(BankMateHouse and BankMateHouse:IsShown() and H.Current() == "bank", "the bank opens BankMate's window")
+check(Said("3 of 30 used"), "it says how full the bank is")
+check(Row("Copper Ore", In("bank")).item.total == 30 and #Row("Copper Ore", In("bank")).item.stacks == 2, "stacks of a thing are one row")
+check(Row("Materials") and Row("Quest items"), "in groups")
+check(not ns.JunkMate(), "no Tidy up tab without JunkMate")
+H.ShowTab("tidy")
+check(H.Current() == "bank", "and no way to it")
+H.StepTab(1); H.StepTab(1)
+check(H.Current() == "slots", "LB and RB go past it")
+H.ShowTab("bank")
+
+-- Moving.
+Click(Row("Copper Ore", In("bank")))
+check(ns.Moving(), "a press starts moving")
+Click(Row("Linen Cloth", In("bank")))
+check(Said("still moving"), "a second press waits")
+Pump()
+check(not ns.Moving() and Total(BAGS, 2770) == 35 and Total(BANK, 2770) == 0, "all of it comes out")
+check(Said("Into your bags: Copper Ore x30."), "and it says so")
+Click(Row("Copper Ore", In("bags")))
+Pump()
+check(Total(BANK, 2770) == 35 and Last("Use")[5] == 0, "all of it goes in, to this bank")
+Click(ByLabel("Moves: all of it"))
+Click(Row("Copper Ore", In("bank")))
+Pump()
+check(Total(BAGS, 2770) == 20, "one stack: the biggest")
+Click(ByLabel("Moves: one stack"))
+local amount = Frame(function(f) return rawget(f, "__text") == "1" and f.__scripts.OnEnterPressed end)
+amount:SetText("4")
+Click(Row("Copper Ore", In("bank")))
+Pump()
+check(Total(BAGS, 2770) == 24 and Count("Split") == 1, "an amount is split off")
+check(not cursor, "and nothing is left in hand")
+amount:SetText("6")
+Click(Row("Copper Ore", In("bags")))
+Pump()
+check(Total(BANK, 2770) == 17, "and goes back the same way")
+Click(ByLabel("Moves: an amount"))
+-- A game that won't, a full bank, a closed bank.
+dead = true
+Click(Row("Bread", In("bags")))
+Pump(80)
+check(not ns.Moving() and Said("wouldn't move 1 stack"), "what the game refuses is said, and it doesn't ask for ever")
+dead = false
+local was = SIZE[6]
+SIZE[6], SIZE[7] = 0, 0
+H.RefreshBank()
+Click(Row("Bread", In("bags")))
+Pump()
+check(Said("The bank is full.") and Total(BAGS, 50) == 3, "a full bank is said")
+SIZE[6], SIZE[7] = was, 6
+IN_COMBAT = true
+Click(Row("Bread", In("bags")))
+check(not ns.Moving() and Said("Not in a fight"), "not in a fight")
+IN_COMBAT = false
+local uses = Count("Use")
+Click(Row("Bread", In("bags")))
+BankFrame:Hide()
+BANK_IS_OPEN = false
+Pump()
+check(Count("Use") == uses and not ns.Moving(), "with the bank closed nothing is ever used")
+BankFrame:Show()
+BANK_IS_OPEN = true
+-- JunkMate at work.
+JunkMate_BankBusy = function() return true end
+H.RefreshBank()
+Click(Row("Bread", In("bags")))
+Pump(5)
+check(ns.Moving() and Count("Use") == uses, "it waits while JunkMate moves things")
+JunkMate_BankBusy = function() return false end
+Pump()
+check(Total(BANK, 50) == 3, "then goes on")
+Click(ByLabel("Clean up bank"))
+check(Last("Sort")[2] == 0, "clean up is the game's own")
+
+-- Deposit.
+Reset()
+C_QuestLog = { GetNumQuestLogEntries = function() return 1 end, GetInfo = function() return { questID = 1 } end,
+    GetQuestObjectives = function() return { { type = "item", text = "0/5 Copper Ore", numRequired = 5 } } end }
+H.ShowTab("deposit")
+check(Said("Put 2 stacks in the bank") and Said("a quest asks for 5"), "materials go, what a quest wants stays")
+JunkMate_KeepInBags = function(id) return id == 2589 end
+H.RefreshDeposit()
+check(Said("JunkMate: to mail or sell"), "and what JunkMate set aside")
+JunkMate_KeepInBags = nil
+H.RefreshDeposit()
+local line = Row("Linen Cloth x7")
+Click(line)
+check(Said("Put 1 stack in the bank"), "a press leaves one out")
+Click(Row("Linen Cloth x7"))
+Click(ByLabel("Put 2 stacks"))
+Pump()
+check(Total(BANK, 2589) == 42 and Total(BAGS, 2770) == 5, "and the rest goes in")
+check(Said("Put in the bank: 2 stacks."), "and it says so")
+Put(0, 1, 2589, 3)
+H.ShowTab("deposit")
+Click(Row("What the bank already has"))
+check(Said("Put 1 stack in the bank"), "what the bank already has some of")
+AltGlanceDB.plan = { to = "Player-1-0001", items = { { name = "Bar", profession = "Mining", count = 4, reagents = { { id = 2770, n = 2 } } } } }
+H.RefreshDeposit()
+Click(Row("Your crafting plan"))
+check(Said("Copper Ore x3"), "a crafting plan takes out just what is missing")
+Click(ByLabel("Take out 1 stack"))
+Pump()
+check(Total(BAGS, 2770) == 8, "and no more")
+AltGlanceDB.plan = nil
+
+-- Tidy up.
+local ran
+local PLAN = { { item = { itemID = 2589, bag = 0, slot = 1, count = 3, facts = { name = "Linen Cloth" } }, group = "bank", title = "To the bank", move = "toBank", on = true, why = "Tailoring" } }
+JunkMate_BankTidy = function() return { rows = PLAN, todo = { { "Sell 1 to a vendor", 1, 1, 1 } }, space = "Bank 5 / 30" } end
+H.PlaceTabs()
+JunkMate_RunBankTidy = function(rows, done) ran = { rows, done }; return true end
+H.ShowTab("tidy")
+check(H.Current() == "tidy" and Said("Tidy now: 1 move") and Said("Sell 1 to a vendor"), "JunkMate's plan and to-do list")
+check(Words(ByLabel("Tidy up (1)")) ~= "", "the tab counts it")
+Click(ByLabel("Tidy now"))
+check(ran and ran[1] == PLAN, "JunkMate does it")
+PLAN = {}
+ran[2]("Tidy up: 1 to the bank.")
+check(Said("Tidy up: 1 to the bank.") and Said("everything is where it should be"), "and says what it did")
+
+-- Bank slots.
+H.ShowTab("slots")
+check(Row("2.  Small Bag") and Row("3.  Empty") and Row("4.  Not bought") and Row("5.  Not bought"), "every slot and what is in it")
+Click(Row("4.  Not bought"))
+check(Said("Buy slot 4 for"), "what the next costs")
+Click(Row("3.  Empty"))
+Click(Row("Small Bag", function(item) return item.bagItem end))
+check(box[-2][3] and box[-2][3].itemID == 70 and not cursor, "a bag goes in")
+NOW = NOW + 2
+H.View("slots").tick()
+check(Said("Small Bag is in slot 3."), "and it says so")
+Click(Row("2.  Small Bag"))
+check(Said("Take this bag out"), "a bag can come out")
+
+-- Your characters.
+H.ShowTab("alts")
+check(Row("Bank Wolf"), "your characters")
+check(Row("Copper Ore", function(item) return item.count == 33 end), "and what they keep")
+local find
+for _, f in ipairs(Frames()) do if f.__scripts.OnTextChanged then find = f end end
+find:SetText("linen")
+find.__scripts.OnTextChanged(find)
+check(Said("Bank Wolf, bags") and Said("You, bank"), "finding a thing on everyone")
+check(H.Back() and BankMateHouse:IsShown(), "back clears the search first")
+
+Fire("BAG_UPDATE_DELAYED")
+RunAfters()
+check(BankMateDB.chars["Player-1-0001"].bank.items[2589] == 42, "this character's bank is noted")
+H.UseGame(true)
+check(not BankMateHouse:IsShown(), "the game's window is one press away")
+H.UseGame(false)
+check(BankMateHouse:IsShown(), "and so is the way back")
+Click(ByLabel("X"))
+check(Last("Close"), "X leaves the bank")
+Fire("BANKFRAME_CLOSED")
+check(not BankMateHouse:IsShown(), "and the window goes")
+check(#table.concat(BankMateDB.debugLog or {}, "\n") > 0, "the test notes are kept")
+local noted = ns.ErrorText()
+check(noted:find(": 0 errors", 1, true), "nothing went wrong on the way: " .. noted)
