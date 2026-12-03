@@ -154,6 +154,19 @@ local function Moved(game)
     return math.abs((game:GetHeight() or 0) - size[2]) > 0.5 or math.abs((game:GetWidth() or 0) - size[1]) > 0.5
 end
 
+-- With the game's bank window open the game shrinks the bags to fit beside it;
+-- hidden behind this one, there is nothing to fit beside.
+local function FullSize(game)
+    local house = H.Frame()
+    local scale = game:GetScale()
+    if not (house and house:IsShown()) or type(scale) ~= "number" or scale >= 0.99 then return end
+    local point, to, on, x, y = game:GetPoint(1)
+    if not point then return end
+    game:SetScale(1)
+    game:ClearAllPoints()
+    game:SetPoint(point, to, on, (x or 0) * scale, (y or 0) * scale)
+end
+
 local function RefreshFree()
     if not title then return end
     local used, all = ns.Room("bags")
@@ -201,6 +214,7 @@ end
 function H.KeepBags()
     local game = Game()
     if not on or type(game.Items) ~= "table" or #game.Items == 0 then return end
+    FullSize(game)
     if not placed or placedItems ~= game.Items then
         Plan(game)
         RefreshFree()

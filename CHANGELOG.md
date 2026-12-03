@@ -1,5 +1,9 @@
 # BankMate
 
+## 0.1.0-test7
+
+- The bags keep their size at the bank.
+
 ## 0.1.0-test6
 
 - The banker's chat is kept out of sight from the start, whichever addon answers it.
