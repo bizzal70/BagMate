@@ -2,7 +2,7 @@
 ## Title: BankMate
 ## Notes: A clean bank window for keyboard, controller and touch: move things in a press, put materials in all at once, and see what each of your characters keeps. Type /bankmate.
 ## Author: bizzal70
-## Version: 0.1.0-test4
+## Version: 0.1.0-test5
 ## SavedVariables: BankMateDB
 ## OptionalDeps: AltGlance, JunkMate
 ## IconTexture: Interface\Icons\INV_Misc_Bag_10
@@ -20,6 +20,7 @@ HouseTidy.lua
 HouseSlots.lua
 HouseAlts.lua
 HouseGossip.lua
+HouseBags.lua
 # The test builds' recorder: put a # in front of it for a public release.
 Debug.lua
 Options.lua

@@ -10,6 +10,8 @@ local DEFAULTS = {
     houseSize = "auto",
     -- Close the bags the game opens with its window.
     hideBags = true,
+    -- The bags in one tidy window, grouped by kind (HouseBags.lua).
+    bags = true,
     -- Past the banker's chat, straight to the bank.
     skipBanker = true,
 }

@@ -102,6 +102,55 @@ local BAGS, BANK = { 0 }, { 6, 7 }
 
 Fire("ADDON_LOADED", "BankMate")
 Fire("PLAYER_LOGIN")
+-- The bags.
+do
+    local spots, height = H.PackBags({ { n = 3 }, { n = 4 }, { n = 1 }, { n = 25 } }, 10)
+    check(spots[1].column == 0 and spots[2].column == 4 and spots[1].y == spots[2].y, "small groups sit side by side")
+    check(spots[3].column == 0 and spots[3].y > spots[2].y and spots[4].y > spots[3].y and height > spots[4].y + 3 * 42, "and the rest go below")
+    local function Slot(bag, id)
+        local b = CreateFrame("Button")
+        b.bagID, b.id, b.point = bag, id, { "BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", 0, 0 }
+        function b:GetID() return self.id end
+        function b:GetNumPoints() return self.point and 1 or 0 end
+        function b:ClearAllPoints() self.point = nil end
+        function b:SetPoint(...) self.point = { ... } end
+        function b:GetPoint() return unpack(self.point) end
+        return b
+    end
+    local game = CreateFrame("Frame")
+    for _, k in ipairs({ "MoneyFrame", "NineSlice", "Bg", "PortraitContainer", "TitleContainer", "CountContainer", "TopTileStreaks" }) do game[k] = false end
+    game.__shown = true
+    game.w, game.h = 430, 300
+    function game:SetSize(w, h) self.w, self.h = w, h end
+    function game:GetWidth() return self.w end
+    function game:GetHeight() return self.h end
+    function game:GetFrameLevel() return 3 end
+    game.Items = {}
+    for slot = 1, 16 do game.Items[slot] = Slot(0, slot) end
+    local folded = Slot(1, 1); folded.point = nil; game.Items[17] = folded
+    ContainerFrameCombinedBags = game
+    H.ApplyBags()
+    H.KeepBags()
+    local there, spread = {}, true
+    for slot = 1, 16 do
+        local p = game.Items[slot].point
+        local key = p and p[2] == game and p[4] .. ":" .. p[5]
+        if not key or there[key] then spread = false else there[key] = true end
+    end
+    check(spread, "every slot gets a place of its own")
+    check(folded.point == nil, "a folded-up bag stays folded up")
+    check(game.w == 431 and game.h > 100, "as wide as the game's own")
+    game.Items[1].point = { "BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", 0, 0 }
+    game.h = 10
+    H.KeepBags()
+    check(game.h > 100 and game.Items[1].point[2] == game, "and it is put back when the game lays them out again")
+    ns.db.bags = false
+    H.ApplyBags()
+    check(not H.BagsOn(), "the setting leaves the game's bags alone")
+    ns.db.bags = true
+    ContainerFrameCombinedBags = nil
+end
+
 -- The banker's chat.
 local picked, quests, choices = 0, {}, { { gossipOptionID = 7, icon = 132050, name = "I would like to check my deposit box." } }
 C_GossipInfo = { GetOptions = function() return choices end, GetAvailableQuests = function() return quests end,

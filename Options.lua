@@ -77,6 +77,9 @@ Row(panel, -170, function() return "Close the bags when that window opens (it li
 Row(panel, -200, function() return "Straight to the bank, without the banker's chat (hold Shift to see it)" end,
     function() return ns.db.skipBanker ~= false end,
     function() ns.db.skipBanker = ns.db.skipBanker == false end)
+Row(panel, -230, function() return "The bags in one window, grouped by kind (needs the game's Combined Bags)" end,
+    function() return ns.db.bags ~= false end,
+    function() ns.db.bags = ns.db.bags == false; ns.H.ApplyBags() end)
 panel:SetScript("OnShow", function()
     if not ns.db then return end
     local other = ns.OtherBankAddon()

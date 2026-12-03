@@ -1,5 +1,10 @@
 # BankMate
 
+## 0.1.0-test5
+
+- **The bags:** one window in the same look, the things in it grouped by kind. It is still the game's own bag window underneath, so everything in it works as ever. Off in the settings.
+- The bank window is the size of the game's own windows; "Size: large" is there for touch.
+
 ## 0.1.0-test4
 
 - The banker's chat no longer shows: straight to the bank. Hold Shift to see it; a banker with a quest or anything else to offer shows it as always. There is a setting.
