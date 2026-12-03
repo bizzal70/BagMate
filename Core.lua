@@ -10,6 +10,8 @@ local DEFAULTS = {
     houseSize = "auto",
     -- Close the bags the game opens with its window.
     hideBags = true,
+    -- Past the banker's chat, straight to the bank.
+    skipBanker = true,
 }
 ns.ISSUES = "github.com/bizzal70/BankMate/issues"
 

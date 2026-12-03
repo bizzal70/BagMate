@@ -1,5 +1,9 @@
 # BankMate
 
+## 0.1.0-test4
+
+- The banker's chat no longer shows: straight to the bank. Hold Shift to see it; a banker with a quest or anything else to offer shows it as always. There is a setting.
+
 ## 0.1.0-test3
 
 - Test builds: a picture of every screen and every press.

@@ -102,6 +102,32 @@ local BAGS, BANK = { 0 }, { 6, 7 }
 
 Fire("ADDON_LOADED", "BankMate")
 Fire("PLAYER_LOGIN")
+-- The banker's chat.
+local picked, quests, choices = 0, {}, { { gossipOptionID = 7, icon = 132050, name = "I would like to check my deposit box." } }
+C_GossipInfo = { GetOptions = function() return choices end, GetAvailableQuests = function() return quests end,
+    GetActiveQuests = function() return {} end, SelectOption = function(id) assert(id == 7); picked = picked + 1 end }
+GossipFrame = CreateFrame("Frame"); GossipFrame.s, GossipFrame.a = 1, 1; function GossipFrame:SetScale(v) self.s = v end; function GossipFrame:GetScale() return self.s end; function GossipFrame:SetAlpha(v) self.a = v end; function GossipFrame:GetAlpha() return self.a end
+local function Chat() GossipFrame:Show(); Fire("GOSSIP_SHOW") end
+local function Seen() return (GossipFrame:GetAlpha() or 1) > 0 and (GossipFrame:GetScale() or 1) > 0.01 end
+local function ChatGone() GossipFrame:Hide(); Fire("GOSSIP_CLOSED"); RunAfters() end
+Chat()
+check(not Seen() and picked == 1, "the banker's chat is never seen, and its choice is made")
+ChatGone()
+check(Seen(), "and is put back once closed")
+quests = { 1 }
+Chat()
+check(Seen() and picked == 1, "a banker with a quest shows the chat")
+quests = {}
+ChatGone()
+ns.db.skipBanker = false
+Chat()
+check(Seen() and picked == 1, "the setting keeps the chat")
+ns.db.skipBanker = true
+ChatGone()
+Chat()
+RunAfters()
+check(Seen() and picked == 2, "if the bank never opens, the chat comes back")
+ChatGone()
 check(#ns.Characters() == 1, "only characters on this realm and faction")
 BANK_IS_OPEN = true
 BankFrame:Show()

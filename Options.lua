@@ -74,6 +74,9 @@ Row(panel, -140, function() return "BankMate's own bank window, in place of the 
 Row(panel, -170, function() return "Close the bags when that window opens (it lists what is in them)" end,
     function() return ns.db.hideBags ~= false end,
     function() ns.db.hideBags = ns.db.hideBags == false end)
+Row(panel, -200, function() return "Straight to the bank, without the banker's chat (hold Shift to see it)" end,
+    function() return ns.db.skipBanker ~= false end,
+    function() ns.db.skipBanker = ns.db.skipBanker == false end)
 panel:SetScript("OnShow", function()
     if not ns.db then return end
     local other = ns.OtherBankAddon()
