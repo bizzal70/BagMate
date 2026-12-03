@@ -32,7 +32,7 @@ function H.RefreshDeposit()
     local on, anyOn = ns.KindsOn(), false
     local rows = { { head = "Quick choices" },
         { same = true, name = "What the bank already has", count = same } }
-    if plan then rows[#rows + 1] = { plan = true, name = "Your crafting plan", note = plan.mine and "take out" or ("take out for " .. plan.who), count = #plan.items } end
+    if plan then rows[#rows + 1] = { plan = true, name = "Your crafting plan", note = plan.mine and "take out" or ("for " .. plan.who:match("^%S+")), count = #plan.items } end
     rows[#rows + 1] = { head = "Materials, by kind" }
     for _, kind in ipairs(ns.KINDS) do
         if on[kind.key] then anyOn = true end
@@ -59,7 +59,8 @@ function H.RefreshDeposit()
         end
     end
     shown = { steps = steps, to = mode == "plan" and "bags" or "bank" }
-    right:SetItems(preview, mode == "same" and "Nothing in your bags is also in the bank."
+    right:SetItems(preview, (mode == "kinds" and same > 0 and anyOn) and ("None of those kinds are in your bags.\n\nPress \"What the bank already has\" to add to what is there: %s."):format(ns.Plural(same, "stack"))
+        or mode == "same" and "Nothing in your bags is also in the bank."
         or (anyOn and "None of those kinds are in your bags." or "Turn on a kind of material on the left."), true)
     local used, all = ns.Room(shown.to)
     head:SetText((mode == "plan" and ("What comes out of the bank for %s"):format(plan.who) or "What goes in the bank")

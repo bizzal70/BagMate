@@ -38,9 +38,13 @@ function H.RefreshTidy()
         if row.on then if row.move then moves = moves + 1 elseif row.mark then marks = marks + 1 end end
     end
     list:SetItems(rows, plan and "Nothing to move: everything is where it should be." or "JunkMate couldn't make its plan.", true)
+    -- JunkMate's lines name its own panels; here they'd only send you astray.
     local lines = {}
-    for index, line in ipairs(plan and plan.todo or {}) do lines[#lines + 1] = { todo = line, name = line[1], index = index } end
-    todo:SetItems(lines, "", true)
+    for _, line in ipairs(plan and plan.todo or {}) do
+        local words = line[1]:gsub("%s*There, press Sell on JunkMate's panel%.", ""):gsub("%s*At a mailbox, press Send on JunkMate's panel%.", "")
+        lines[#lines + 1] = line[2] and ("|cff%02x%02x%02x%s|r"):format(line[2] * 255, (line[3] or 1) * 255, (line[4] or 1) * 255, words) or words
+    end
+    todo.text:SetText(table.concat(lines, "\n\n"))
     space:SetText(plan and plan.space or "")
     space:SetTextColor(1, (plan and plan.spaceWarn) and 0.7 or 0.9, (plan and plan.spaceWarn) and 0.25 or 0.9)
     local busy = ns.Busy()
@@ -104,15 +108,13 @@ function view.build(_, parent)
         end, todo.frame) end,
     })
     space = H.Text(parent, "GameFontNormal")
-    todo = H.List(parent, {
-        noHead = true,
-        fill = function(line, thing)
-            line.name:SetText(thing.name)
-            line.name:SetTextColor(thing.todo[2] or 1, thing.todo[3] or 1, thing.todo[4] or 1)
-        end,
-        -- The lines are long: the whole of one is in its tip.
-        tip = function(thing, line) H.Tip(line, function(tip) tip:SetText(thing.name, 1, 1, 1, 1, true) end, list.frame) end,
-    })
+    todo = { frame = H.Panel(parent) }
+    todo.text = H.Text(todo.frame, "GameFontHighlight")
+    todo.text:SetPoint("TOPLEFT", 12, -12)
+    todo.text:SetPoint("BOTTOMRIGHT", -12, 12)
+    todo.text:SetJustifyH("LEFT")
+    todo.text:SetJustifyV("TOP")
+    todo.text:SetWordWrap(true)
     note = H.Text(parent, "GameFontHighlightSmall")
     note:SetTextColor(0.7, 0.7, 0.7)
     goButton = H.Button(parent, "Tidy now", 220, function() H.PressTidy() end, "go")

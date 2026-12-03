@@ -71,6 +71,9 @@ Row(panel, -110, function() return "BankMate on" end,
 Row(panel, -140, function() return "BankMate's own bank window, in place of the game's" end,
     function() return ns.db.house ~= false end,
     function() ns.db.house = ns.db.house == false end)
+Row(panel, -170, function() return "Close the bags when that window opens (it lists what is in them)" end,
+    function() return ns.db.hideBags ~= false end,
+    function() ns.db.hideBags = ns.db.hideBags == false end)
 panel:SetScript("OnShow", function()
     if not ns.db then return end
     local other = ns.OtherBankAddon()
