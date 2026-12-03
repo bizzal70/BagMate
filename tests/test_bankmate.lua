@@ -162,20 +162,34 @@ local function ChatGone() GossipFrame:Hide(); Fire("GOSSIP_CLOSED"); RunAfters()
 Chat()
 check(not Seen() and picked == 1, "the banker's chat is never seen, and its choice is made")
 ChatGone()
-check(Seen(), "and is put back once closed")
+check(not Seen() and GossipFrame:GetScale() == 1, "and stays out of sight, ready for the next")
+NOW = NOW + 1
+choices[2] = { gossipOptionID = 8, icon = 1, name = "Other" }
+Chat()
+check(not Seen() and picked == 2 and BankMate_BankerChat() and picked == 2, "with other choices too, and only once")
+ChatGone()
+choices[1].icon = 5
+NOW = NOW + 1
+Chat()
+check(Seen() and picked == 2, "a guard's list of places shows")
+ChatGone()
+choices[2], choices[1].icon = nil, 132050
+NOW = NOW + 1
 quests = { 1 }
 Chat()
-check(Seen() and picked == 1, "a banker with a quest shows the chat")
+check(Seen() and picked == 2, "a banker with a quest shows the chat")
+NOW = NOW + 1
 quests = {}
 ChatGone()
 ns.db.skipBanker = false
 Chat()
-check(Seen() and picked == 1, "the setting keeps the chat")
+check(Seen() and picked == 2, "the setting keeps the chat")
+NOW = NOW + 1
 ns.db.skipBanker = true
 ChatGone()
 Chat()
 RunAfters()
-check(Seen() and picked == 2, "if the bank never opens, the chat comes back")
+check(Seen() and picked == 3, "if the bank never opens, the chat comes back")
 ChatGone()
 check(#ns.Characters() == 1, "only characters on this realm and faction")
 BANK_IS_OPEN = true

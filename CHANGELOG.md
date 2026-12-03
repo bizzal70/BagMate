@@ -1,5 +1,9 @@
 # BankMate
 
+## 0.1.0-test6
+
+- The banker's chat is kept out of sight from the start, whichever addon answers it.
+
 ## 0.1.0-test5
 
 - **The bags:** one window in the same look, the things in it grouped by kind. It is still the game's own bag window underneath, so everything in it works as ever. Off in the settings.
