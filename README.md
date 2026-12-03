@@ -1,3 +1,56 @@
-# BankMate
+# BagMate
 
-A clean bank window for WoW Forever (1.60.x), for keyboard, controller and touch. In testing; not released.
+A clean bank window and clean bags for World of Warcraft: Forever, in place of the game's, for keyboard and mouse, controller, or touch.
+
+## What it does
+
+- **Bank:** the bank and your bags side by side; move all, one stack or an amount in a press. Find searches both.
+- **Deposit:** put your materials in the bank all at once.
+- **Tidy up:** with JunkMate installed, its plan for the bank, run from here.
+- **Bank slots:** buy slots and change the bags in them.
+- **Your characters:** what each one keeps in their bank.
+- **The bags:** one window in the same look, grouped by kind. It is still the game's own bag window underneath, so using, selling and the controller work as ever (needs the game's Combined Bags).
+- **Straight to the bank,** past the banker's chat. Hold Shift to see it; a banker with a quest shows it as always.
+
+## Settings
+
+Esc > Options > AddOns > BagMate, or type:
+
+| Command | What it does |
+| --- | --- |
+| `/bagmate` | Open the settings |
+| `/bagmate on`, `/bagmate off` | BagMate's window, or the game's |
+| `/bagmate window` | The same, kept for next time |
+| `/bagmate debug` | Version and key facts, for a [bug report](https://github.com/bizzal70/BagMate/issues) |
+| `/bagmate errors` | Any errors noted, ready to copy into a bug report |
+
+## Good to know
+
+- Each part has a setting, so you can have the bank window without the bags, or the other way round.
+- "Game's window" swaps to the game's for a visit.
+- It never buys anything without you pressing it.
+- With another bank addon installed, BagMate stays out of its way.
+- **Nothing is sent anywhere.** What it remembers is saved on your own computer with the game's other saved settings.
+
+## More from this author
+
+Other small addons for World of Warcraft: Forever, all free:
+
+- **[Bizzal's Forever Toolkit](https://www.curseforge.com/wow/addons/bizzals-forever-toolkit)** installs all of these at once with the CurseForge app, and shows in one window which you have, what each adds to the others, and when one needs updating.
+- **[AuctionMate](https://www.curseforge.com/wow/addons/auctionmate)** gives you a clean auction house window: what to price things at, shopping lists, and which of your auctions are undercut.
+- **[JunkMate](https://www.curseforge.com/wow/addons/junkmate)** sells junk and repairs at vendors, makes room for loot when your bags are full, and shows vendor, auction and disenchant prices on tooltips.
+- **[GatherLog](https://www.curseforge.com/wow/addons/gatherlog)** remembers ore, herbs, fishing pools, skinning spots, chests and rares across all your characters, and guides you back to the best spots.
+- **[AltGlance](https://www.curseforge.com/wow/addons/altglance)** shows all your characters at a glance: level, gold, rested and where you left them.
+- **[SessionRecap](https://www.curseforge.com/wow/addons/sessionrecap)** keeps a running tally of your play session: gold, experience per hour, quests, gathering and loot.
+- **[SwiftQuest](https://www.curseforge.com/wow/addons/swiftquest)** accepts quests and hands them in as soon as you talk to the quest giver, without ever choosing a reward for you.
+- **[MouseTip](https://www.curseforge.com/wow/addons/mousetip)** shows tooltips at your mouse cursor.
+- **[RangeShade](https://www.curseforge.com/wow/addons/rangeshade)** shades action buttons red when your target is out of range.
+- **[MacroKit](https://www.curseforge.com/wow/addons/macrokit)** adds ready-made macros for your class and spec, for all nine classes, and never overwrites your own.
+- **[GamepadMacros](https://www.curseforge.com/wow/addons/gamepadmacros)** adds ready-made macros for controller players: heal yourself, use a quest item, save and wear gear, leave a group, emotes.
+- **[ZoomPad](https://www.curseforge.com/wow/addons/zoompad)** puts big + and - buttons on screen that zoom the camera, made for handheld touchscreens.
+- **[FDR - Flight Data Recorder](https://www.curseforge.com/wow/addons/fdr-flight-data-recorder)** times every flight-master flight and counts your next one down to landing.
+- **[TalentMate](https://www.curseforge.com/wow/addons/talentmate)** picks a leveling talent build for your class and the tree you want, from Forever community guides, and says which talent to take with each new point, and why.
+
+## Licence
+
+MIT. See `LICENSE`.

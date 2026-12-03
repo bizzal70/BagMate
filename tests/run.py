@@ -18,18 +18,21 @@ lua = lua51.LuaRuntime(unpack_returned_tuples=True)
 lua.globals().ADDON_DIR = ADDON.as_posix()
 lua.execute((TESTS / "wow_stub.lua").read_text(encoding="utf-8"))
 try:
-    lua.execute((TESTS / "test_bankmate.lua").read_text(encoding="utf-8"))
-    print("test_bankmate.lua: ALL PASSED")
+    lua.execute((TESTS / "test_bagmate.lua").read_text(encoding="utf-8"))
+    print("test_bagmate.lua: ALL PASSED")
 except Exception as error:
-    print(f"test_bankmate.lua: ERROR: {error}")
+    print(f"test_bagmate.lua: ERROR: {error}")
     sys.exit(1)
 
 
-# The test builds' recorder must not go out to the public.
-_toc = [line.strip() for line in (ADDON / "BankMate.toc").read_text(encoding="utf-8").splitlines()]
-_version = next(line.split(":", 1)[1].strip() for line in _toc if line.startswith("## Version:"))
-if "Debug.lua" in _toc and "test" not in _version:
-    print(f"Debug.lua is still in the TOC of {_version}: put a # in front of it for a public release.")
+# Nothing of the test builds may go out to the public.
+for _file in sorted(ADDON.glob("*.lua")):
+    _text = _file.read_text(encoding="utf-8")
+    if _file.name == "Debug.lua" or any(_word in _text for _word in ("ns.Debug", "bugButton", "saveButton", "Screenshot(")):
+        print(f"{_file.name} still has parts of the test builds.")
+        sys.exit(1)
+if "-test" in (ADDON / "BagMate.toc").read_text(encoding="utf-8"):
+    print("The TOC still says it is a test version.")
     sys.exit(1)
 
 # Texture paths in Lua strings need doubled backslashes ("Interface\\Icons\\X").

@@ -1,6 +1,6 @@
 local _, ns = ...
 
--- The BankMate window: stands in for the game's bank window. This file is
+-- The BagMate window: stands in for the game's bank window. This file is
 -- the window itself: its frame, tabs, the list and button pieces the views
 -- are built from, its two sizes, the controller, and swapping with the
 -- game's window. The views are HouseBank, HouseDeposit, HouseTidy, HouseSlots, HouseAlts.
@@ -440,8 +440,8 @@ local function PadKeys(on)
     if InCombatLockdown and InCombatLockdown() then return end
     ClearOverrideBindings(padOwner)
     if on then
-        SetOverrideBindingClick(padOwner, true, "PADLSHOULDER", "BankMateHousePrev")
-        SetOverrideBindingClick(padOwner, true, "PADRSHOULDER", "BankMateHouseNext")
+        SetOverrideBindingClick(padOwner, true, "PADLSHOULDER", "BagMateHousePrev")
+        SetOverrideBindingClick(padOwner, true, "PADRSHOULDER", "BagMateHouseNext")
     end
 end
 
@@ -475,7 +475,7 @@ function H.PadAttach()
     registered = ok
     H.padLog = ok and "registered" or ("failed: " .. tostring(err))
     for _, key in ipairs(TABS) do H.PadWide(tabButtons[key.key]) end
-    H.PadWide(H.sizeButton, H.gameButton, H.closeButton, H.bugButton, H.saveButton)
+    H.PadWide(H.sizeButton, H.gameButton, H.closeButton)
     -- The tab was opened before there was a cursor to place.
     local view = views[H.tab]
     H.PadRefresh(view and view.target and view.target())
@@ -655,7 +655,7 @@ function H.HideOthers()
 end
 
 local function Create()
-    frame = CreateFrame("Frame", "BankMateHouse", UIParent)
+    frame = CreateFrame("Frame", "BagMateHouse", UIParent)
     frame:SetFrameStrata("HIGH")
     frame:SetToplevel(true)
     frame:SetClampedToScreen(true)
@@ -695,7 +695,7 @@ local function Create()
     game:SetPoint("RIGHT", close, "LEFT", -6, 0)
     game:SetScript("OnEnter", function(self) H.Tip(self, function(tip)
         tip:SetText("The game's own bank window")
-        tip:AddLine("For this visit. A button at the top of the screen brings BankMate's back.", 0.8, 0.8, 0.8, true)
+        tip:AddLine("For this visit. A button at the top of the screen brings BagMate's back.", 0.8, 0.8, 0.8, true)
     end) end)
     game:SetScript("OnLeave", function() GameTooltip:Hide() end)
     sizeButton = H.Button(header, "Size: auto", 90, function()
@@ -727,7 +727,7 @@ local function Create()
     footer:SetWordWrap(false)
 
     -- LB and RB press these; they are never on screen.
-    for name, by in pairs({ BankMateHousePrev = -1, BankMateHouseNext = 1 }) do
+    for name, by in pairs({ BagMateHousePrev = -1, BagMateHouseNext = 1 }) do
         local button = CreateFrame("Button", name, UIParent)
         button:EnableMouse(false)
         button:RegisterForClicks("AnyDown")
@@ -752,7 +752,7 @@ local function Create()
         for _, view in pairs(views) do if view.hide then ns.Try("hide", view.hide) end end
     end)
 
-    backButton = H.Button(UIParent, "BankMate's window", 170, function() H.UseGame(false) end)
+    backButton = H.Button(UIParent, "BagMate's window", 170, function() H.UseGame(false) end)
     backButton:SetPoint("TOP", 0, -12)
     backButton:SetFrameStrata("DIALOG")
     backButton:Hide()
@@ -878,12 +878,12 @@ events:SetScript("OnEvent", function(_, event, arg, arg2)
     elseif event == "PLAYER_REGEN_ENABLED" then
         if frame and frame:IsShown() then H.PadAttach() end
     elseif event == "ADDON_ACTION_BLOCKED" or event == "ADDON_ACTION_FORBIDDEN" then
-        -- For the test version: which call the game refused.
-        if arg == "BankMate" then
+        -- Kept for a bug report: which call the game refused.
+        if arg == "BagMate" then
             ns.db.blocked = type(ns.db.blocked) == "table" and ns.db.blocked or {}
             table.insert(ns.db.blocked, { date and date("%Y-%m-%d %H:%M") or "?", event, tostring(arg2), H.tab })
             while #ns.db.blocked > 20 do table.remove(ns.db.blocked, 1) end
-            if frame and frame:IsShown() then H.Say("The game blocked " .. tostring(arg2) .. ". (Noted for the bug report.)", true) end
+            if frame and frame:IsShown() then H.Say("The game didn't allow that.", true) end
         end
     elseif frame and frame:IsShown() then
         H.Layout()

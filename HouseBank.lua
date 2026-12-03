@@ -98,13 +98,12 @@ function view.build(_, parent)
     searchLabel = H.Text(parent, "GameFontNormal")
     searchLabel:SetText("Find")
     search = H.Box(parent, 190, false, 40)
-    search:SetScript("OnTextChanged", function() if ns.DebugFeature and search:GetText() ~= "" then ns.DebugFeature("search") end; H.RefreshBank() end)
+    search:SetScript("OnTextChanged", function() H.RefreshBank() end)
     modeButton = H.Button(parent, MODE_LABEL.all, 150, function()
         local now = H.AmountMode()
         for index, mode in ipairs(MODES) do
             if mode == now then ns.db.moveMode = MODES[index % #MODES + 1]; break end
         end
-        if ns.DebugFeature then ns.DebugFeature(H.AmountMode() == "stack" and "one stack" or H.AmountMode() == "amount" and "an amount" or "all of it") end
         H.RefreshBank()
         H.PadRefresh()
     end)

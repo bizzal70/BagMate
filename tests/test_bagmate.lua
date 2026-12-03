@@ -1,4 +1,4 @@
--- BankMate's own logic against the fake API in wow_stub.lua.
+-- BagMate's own logic against the fake API in wow_stub.lua.
 
 local clock = 1800000000
 time = function() return clock end
@@ -80,7 +80,7 @@ AltGlanceDB = { chars = {
 
 BankFrame = CreateFrame("Frame")
 BankFrame:Hide()
-local ns = LoadAddon(ADDON_DIR, "BankMate")
+local ns = LoadAddon(ADDON_DIR, "BagMate")
 local function check(cond, what) if not cond then error("CHECK FAILED: " .. what, 2) end; io.write("pass  ", what, "\n") end
 local function RunAfters() local list = AFTERS; AFTERS = {}; for _, fn in ipairs(list) do fn() end end
 local H = ns.H
@@ -100,7 +100,7 @@ local function Pump(n) for _, f in ipairs(Frames()) do if f.__scripts.OnUpdate a
 local function Total(bags, id) local n = 0; for _, b in ipairs(bags) do for _, i in pairs(box[b]) do if i.itemID == id then n = n + i.stackCount end end end return n end
 local BAGS, BANK = { 0 }, { 6, 7 }
 
-Fire("ADDON_LOADED", "BankMate")
+Fire("ADDON_LOADED", "BagMate")
 Fire("PLAYER_LOGIN")
 -- The bags.
 do
@@ -166,7 +166,7 @@ check(not Seen() and GossipFrame:GetScale() == 1, "and stays out of sight, ready
 NOW = NOW + 1
 choices[2] = { gossipOptionID = 8, icon = 1, name = "Other" }
 Chat()
-check(not Seen() and picked == 2 and BankMate_BankerChat() and picked == 2, "with other choices too, and only once")
+check(not Seen() and picked == 2 and BagMate_BankerChat() and picked == 2, "with other choices too, and only once")
 ChatGone()
 choices[1].icon = 5
 NOW = NOW + 1
@@ -196,7 +196,7 @@ BANK_IS_OPEN = true
 BankFrame:Show()
 Fire("BANKFRAME_OPENED")
 RunAfters()
-check(BankMateHouse and BankMateHouse:IsShown() and H.Current() == "bank", "the bank opens BankMate's window")
+check(BagMateHouse and BagMateHouse:IsShown() and H.Current() == "bank", "the bank opens BagMate's window")
 check(Said("3 of 30 used"), "it says how full the bank is")
 check(Row("Copper Ore", In("bank")).item.total == 30 and #Row("Copper Ore", In("bank")).item.stacks == 2, "stacks of a thing are one row")
 check(Row("Materials") and Row("Quest items"), "in groups")
@@ -341,19 +341,19 @@ for _, f in ipairs(Frames()) do if f.__scripts.OnTextChanged then find = f end e
 find:SetText("linen")
 find.__scripts.OnTextChanged(find)
 check(Said("Bank Wolf, bags") and Said("You, bank"), "finding a thing on everyone")
-check(H.Back() and BankMateHouse:IsShown(), "back clears the search first")
+check(H.Back() and BagMateHouse:IsShown(), "back clears the search first")
 
 Fire("BAG_UPDATE_DELAYED")
 RunAfters()
-check(BankMateDB.chars["Player-1-0001"].bank.items[2589] == 42, "this character's bank is noted")
+check(BagMateDB.chars["Player-1-0001"].bank.items[2589] == 42, "this character's bank is noted")
 H.UseGame(true)
-check(not BankMateHouse:IsShown(), "the game's window is one press away")
+check(not BagMateHouse:IsShown(), "the game's window is one press away")
 H.UseGame(false)
-check(BankMateHouse:IsShown(), "and so is the way back")
+check(BagMateHouse:IsShown(), "and so is the way back")
 Click(ByLabel("X"))
 check(Last("Close"), "X leaves the bank")
 Fire("BANKFRAME_CLOSED")
-check(not BankMateHouse:IsShown(), "and the window goes")
-check(#table.concat(BankMateDB.debugLog or {}, "\n") > 0, "the test notes are kept")
+check(not BagMateHouse:IsShown(), "and the window goes")
+check(BagMateDB.debugLog == nil, "no test notes are kept")
 local noted = ns.ErrorText()
 check(noted:find(": 0 errors", 1, true), "nothing went wrong on the way: " .. noted)

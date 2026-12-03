@@ -4,7 +4,7 @@ local _, ns = ...
 --
 -- Nothing crosses realms or factions: every list here is this realm's (the
 -- server number in the character's GUID) and this faction's only. Characters
--- and their banks come from BankMate's own records and, when it is installed,
+-- and their banks come from BagMate's own records and, when it is installed,
 -- AltGlance's, whichever is the newer.
 --
 -- Saved: db.chars[guid] = { fullName, faction, classFile, bank = { seen,

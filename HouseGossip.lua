@@ -38,17 +38,6 @@ local function Choice()
     end
 end
 
-local function Note(what)
-    if not ns.DebugNote then return end
-    local said = {}
-    local ok, options = pcall(C_GossipInfo.GetOptions)
-    for _, option in ipairs(ok and type(options) == "table" and options or {}) do
-        said[#said + 1] = ("%s (icon %s, id %s)"):format(Words(option), tostring(option.icon), tostring(option.gossipOptionID))
-    end
-    ns.DebugNote("chat", what, #said > 0 and table.concat(said, " ; ") or "no choices",
-        GossipFrame and (GossipFrame:IsShown() and "window open" or "window not open") or "no window")
-end
-
 local function PadManager()
     return H.PadUI() and type(GamepadMode) == "table" and not (InCombatLockdown and InCombatLockdown()) and GamepadMode.FrameControlsManager or nil
 end
@@ -93,7 +82,7 @@ function H.BankerChat()
     visit = visit + 1
     local mine = visit
     Hide()
-    Note("straight to the bank")
+
     pcall(C_GossipInfo.SelectOption, option.gossipOptionID)
     C_Timer.After(WAIT, function()
         if mine ~= visit or not hidden then return end
@@ -108,7 +97,7 @@ end
 
 -- For JunkMate, which has the same skip: which of the two hears of the chat
 -- first is the game's choice, and whichever it is, this one deals with it.
-function BankMate_BankerChat()
+function BagMate_BankerChat()
     if not ns.db then return false end
     local ok, dealt = pcall(H.BankerChat)
     return ok and dealt or false
@@ -122,7 +111,6 @@ events:SetScript("OnEvent", function(_, event)
     if event == "GOSSIP_SHOW" then
         local ok, dealt = pcall(H.BankerChat)
         if not ok then Show() end
-        if not (ok and dealt) then Note("shown") end
         return
     end
     -- Once it is gone from the screen: as it was, but see-through again.

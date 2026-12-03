@@ -1,6 +1,6 @@
 local addonName, ns = ...
 
--- BankMate: a bank window of its own, in place of the game's. This file
+-- BagMate: a bank window of its own, in place of the game's. This file
 -- holds the settings, the shared look and the slash command.
 
 local DEFAULTS = {
@@ -15,10 +15,10 @@ local DEFAULTS = {
     -- Past the banker's chat, straight to the bank.
     skipBanker = true,
 }
-ns.ISSUES = "github.com/bizzal70/BankMate/issues"
+ns.ISSUES = "github.com/bizzal70/BagMate/issues"
 
 function ns.Print(message)
-    print("|cffffcc66BankMate|r: " .. message)
+    print("|cffffcc66BagMate|r: " .. message)
 end
 
 local function Usable(value)
@@ -120,9 +120,10 @@ events:RegisterEvent("ADDON_LOADED")
 events:RegisterEvent("PLAYER_LOGIN")
 events:SetScript("OnEvent", function(_, event, name)
     if event == "ADDON_LOADED" and name == addonName then
-        local newInstall = BankMateDB == nil
-        BankMateDB = BankMateDB or {}
-        ns.db = BankMateDB
+        local newInstall = BagMateDB == nil
+        BagMateDB = BagMateDB or {}
+        ns.db = BagMateDB
+        ns.db.debugLog, ns.db.debugState = nil, nil   -- left by the test versions
         for key, value in pairs(DEFAULTS) do
             if ns.db[key] == nil then ns.db[key] = value end
         end
@@ -130,23 +131,23 @@ events:SetScript("OnEvent", function(_, event, name)
     elseif event == "PLAYER_LOGIN" then
         if not ns.db.welcomed then
             ns.db.welcomed = true
-            ns.Print("A clean bank window opens at the bank. Type /bankmate for settings.")
+            ns.Print("A clean bank window opens at the bank. Type /bagmate for settings.")
         end
     end
 end)
 
-SLASH_BANKMATE1 = "/bankmate"
-SlashCmdList.BANKMATE = function(message)
+SLASH_BAGMATE1 = "/bagmate"
+SlashCmdList.BAGMATE = function(message)
     local command = (message or ""):lower():match("^%s*(%S*)")
     if command == "" or command == "options" then
         ns.OpenOptions()
     elseif command == "on" or command == "off" then
         ns.db.enabled = command == "on"
-        ns.Print(ns.db.enabled and "On: its window opens at the bank." or "Off: the game's bank window opens, until /bankmate on.")
+        ns.Print(ns.db.enabled and "On: its window opens at the bank." or "Off: the game's bank window opens, until /bagmate on.")
         if ns.bankOpen then ns.H.UseGame(not ns.db.enabled) end
     elseif command == "window" then
         ns.db.house = ns.db.house == false
-        ns.Print(ns.db.house and "BankMate's own bank window is on." or "The game's bank window is back.")
+        ns.Print(ns.db.house and "BagMate's own bank window is on." or "The game's bank window is back.")
         if ns.bankOpen then ns.H.UseGame(not ns.db.house) end
     elseif command == "debug" then
         local version = C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(addonName, "Version") or "?"
@@ -158,13 +159,13 @@ SlashCmdList.BANKMATE = function(message)
             ns.Print("blocked: " .. table.concat({ tostring(entry[1]), tostring(entry[2]), tostring(entry[3]), tostring(entry[4]) }, ", "))
         end
     else
-        ns.Print("/bankmate - settings")
-        ns.Print("/bankmate on, off - BankMate's window, or the game's")
-        ns.Print("/bankmate window - the same, kept for next time")
-        ns.Print("/bankmate debug - version and key facts, for a bug report at " .. ns.ISSUES)
+        ns.Print("/bagmate - settings")
+        ns.Print("/bagmate on, off - BagMate's window, or the game's")
+        ns.Print("/bagmate window - the same, kept for next time")
+        ns.Print("/bagmate debug - version and key facts, for a bug report at " .. ns.ISSUES)
     end
 end
 
-function BankMate_OnAddonCompartmentClick()
+function BagMate_OnAddonCompartmentClick()
     ns.OpenOptions()
 end

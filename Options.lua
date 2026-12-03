@@ -1,8 +1,8 @@
 local addonName, ns = ...
 
--- Settings, in the game's own Options > AddOns > BankMate: two rows,
+-- Settings, in the game's own Options > AddOns > BagMate: two rows,
 -- drawn from plain colours. Everything here can also be set with
--- /bankmate.
+-- /bagmate.
 
 local ACCENT_R, ACCENT_G, ACCENT_B = 1, 0.8, 0.4
 local rows = {}
@@ -54,7 +54,7 @@ end
 local panel = CreateFrame("Frame")
 local title = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 title:SetPoint("TOPLEFT", 16, -16)
-title:SetText("BankMate")
+title:SetText("BagMate")
 local text = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 text:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
 text:SetWidth(520)
@@ -65,10 +65,10 @@ note:SetPoint("TOPLEFT", text, "BOTTOMLEFT", 0, -8)
 note:SetWidth(520)
 note:SetJustifyH("LEFT")
 
-Row(panel, -110, function() return "BankMate on" end,
+Row(panel, -110, function() return "BagMate on" end,
     function() return ns.db.enabled end,
     function() ns.db.enabled = not ns.db.enabled end)
-Row(panel, -140, function() return "BankMate's own bank window, in place of the game's" end,
+Row(panel, -140, function() return "BagMate's own bank window, in place of the game's" end,
     function() return ns.db.house ~= false end,
     function() ns.db.house = ns.db.house == false end)
 Row(panel, -170, function() return "Close the bags when that window opens (it lists what is in them)" end,
@@ -83,7 +83,7 @@ Row(panel, -230, function() return "The bags in one window, grouped by kind (nee
 panel:SetScript("OnShow", function()
     if not ns.db then return end
     local other = ns.OtherBankAddon()
-    note:SetText(other and (other .. " is installed, so BankMate is staying out of its way.") or "")
+    note:SetText(other and (other .. " is installed, so BagMate is staying out of its way.") or "")
     for _, row in ipairs(rows) do row.Refresh() end
 end)
 
@@ -95,12 +95,12 @@ function ns.OpenOptions()
         if pcall(Settings.OpenToCategory, id) then return end
     end
     -- No settings window to open: say the settings in chat instead.
-    ns.Print((ns.db.enabled and "On" or "Off") .. ". Type /bankmate help for the commands.")
+    ns.Print((ns.db.enabled and "On" or "Off") .. ". Type /bagmate help for the commands.")
 end
 
 if Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory then
     pcall(function()
-        category = Settings.RegisterCanvasLayoutCategory(panel, "BankMate")
+        category = Settings.RegisterCanvasLayoutCategory(panel, "BagMate")
         Settings.RegisterAddOnCategory(category)
     end)
 end

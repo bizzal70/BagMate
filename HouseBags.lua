@@ -185,7 +185,7 @@ end
 
 local function Create()
     local game = Game()
-    dress = CreateFrame("Frame", "BankMateBags", game)
+    dress = CreateFrame("Frame", "BagMateBags", game)
     dress:SetAllPoints()
     dress:SetFrameLevel(game:GetFrameLevel())
     ns.Fill(dress, 0.05, 0.045, 0.045, 0.96)
@@ -219,12 +219,6 @@ function H.KeepBags()
         Plan(game)
         RefreshFree()
         Put(game)
-        if ns.DebugPicture then
-            ns.DebugPicture("bags")
-            local said = {}
-            for _, head in ipairs(heads) do if head:IsShown() then said[#said + 1] = tostring(head:GetText()) end end
-            ns.DebugNote("bags", ("%d slots | %d x %d | scale %s | %s"):format(#placed, size[1], size[2], tostring(game:GetScale()), table.concat(said, ", ")))
-        end
     elseif Moved(game) then
         Put(game)
     end

@@ -238,7 +238,6 @@ function view.build(_, parent)
             made:SetEnabled(yes and true or false)
             made:SetAttribute("overrideBankType", ns.BankType())
         end
-        if made.HookScript then made:HookScript("OnClick", function() if ns.DebugFeature then ns.DebugFeature("buy a slot") end end) end
     end
     buyButton.tall = true
     buyButton:SetPoint("BOTTOMRIGHT", 0, 0)
