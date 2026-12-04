@@ -350,6 +350,32 @@ H.UseGame(true)
 check(not BagMateHouse:IsShown(), "the game's window is one press away")
 H.UseGame(false)
 check(BagMateHouse:IsShown(), "and so is the way back")
+-- B after the mouse or keyboard: the game has let go, so B is borrowed.
+do
+    local bound = {}
+    SetOverrideBindingClick = function(owner, _, key, name) bound[owner] = bound[owner] or {}; bound[owner][key] = name end
+    ClearOverrideBindings = function(owner) bound[owner] = nil end
+    local manager = { isUIFocused = true, FrameShown = function() return true end, FrameHidden = function() return true end }
+    GamepadMode = { FrameControlsManager = manager }
+    local function B()
+        for _, keys in pairs(bound) do if keys.PAD2 then return keys.PAD2 end end
+    end
+    local function Tick()
+        for _, f in ipairs(Frames()) do
+            local s = f.__scripts
+            if s.OnUpdate and s.OnEvent and s.OnHide and f ~= BagMateHouse then s.OnUpdate(f, 0.1) end
+        end
+    end
+    Tick()
+    check(B() == nil, "B is the game's while the controller is on the window")
+    manager.isUIFocused = false
+    Tick()
+    check(B() == "BagMateHouseBack" and _G.BagMateHouseBack, "after the mouse or keyboard, B still closes the window")
+    manager.isUIFocused = true
+    Tick()
+    check(B() == nil, "and B is handed back once the controller is on the window again")
+    GamepadMode, SetOverrideBindingClick, ClearOverrideBindings = nil, nil, nil
+end
 Click(ByLabel("X"))
 check(Last("Close"), "X leaves the bank")
 Fire("BANKFRAME_CLOSED")
