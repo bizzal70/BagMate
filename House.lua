@@ -72,7 +72,8 @@ function H.Button(parent, text, width, onClick, style)
     function button:SetLabel(value)
         self.label:SetText(value)
         local needed = ns.TextWidth(self.label)
-        if needed and not self.fixed then self:SetWidth(math.max(self.baseWidth, math.ceil(needed + 20))) end
+        local glyph = self.glyph and self.glyph:IsShown() and 32 or 0
+        if needed and not self.fixed then self:SetWidth(math.max(self.baseWidth, math.ceil(needed + 20 + glyph))) end
     end
     function button:Allow(yes)
         self.allowed = yes and true or false
@@ -83,6 +84,46 @@ function H.Button(parent, text, width, onClick, style)
     button.allowed = true
     buttons[#buttons + 1] = button
     return button
+end
+
+-- The controller's Y button, drawn on `button` left of its words: the game's
+-- own picture of it when it has one, else a yellow Y in a round badge. Shown
+-- only while the controller is in use.
+function H.PadGlyph(button)
+    local glyph = CreateFrame("Frame", nil, button)
+    glyph:SetSize(26, 26)
+    glyph:SetPoint("LEFT", 10, 0)
+    local art = glyph:CreateTexture(nil, "ARTWORK")
+    art:SetAllPoints()
+    local atlas
+    local util = InputIconTextureSetUtility
+    if type(util) == "table" and type(util.GetNormalActiveInputIconButtonTexture) == "function" then
+        for _, key in ipairs({ GAMEPAD_FACE_TOP or false, "PAD4" }) do
+            if key and not atlas then
+                local ok, found = pcall(util.GetNormalActiveInputIconButtonTexture, key)
+                if ok and type(found) == "string" and found ~= "" then atlas = found end
+            end
+        end
+    end
+    local known = atlas and C_Texture and C_Texture.GetAtlasInfo and Call(C_Texture.GetAtlasInfo, atlas)
+    if known and pcall(art.SetAtlas, art, atlas) then
+        H.glyphFrom = "game: " .. atlas
+    else
+        art:SetTexture("Interface\\CHARACTERFRAME\\TempPortraitAlphaMask")
+        art:SetVertexColor(0.98, 0.78, 0.12, 1)
+        local ring = glyph:CreateTexture(nil, "BACKGROUND")
+        ring:SetPoint("TOPLEFT", -2, 2)
+        ring:SetPoint("BOTTOMRIGHT", 2, -2)
+        ring:SetTexture("Interface\\CHARACTERFRAME\\TempPortraitAlphaMask")
+        ring:SetVertexColor(0.05, 0.05, 0.05, 0.9)
+        local letter = glyph:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+        letter:SetPoint("CENTER", 0, 0)
+        letter:SetText("Y")
+        letter:SetTextColor(0.12, 0.09, 0.02)
+        H.glyphFrom = "drawn"
+    end
+    glyph:Hide()
+    button.glyph = glyph
 end
 
 function H.Text(parent, font, justify)
@@ -541,7 +582,17 @@ function H.Layout()
         scale = math.min(scale, w * 0.96 / H.WIDTH, h * 0.94 / M.height)
     end
     pcall(frame.SetScale, frame, scale)
-    for _, button in ipairs(buttons) do button:SetHeight(button.tall and M.button + 10 or M.button) end
+    for _, button in ipairs(buttons) do
+        button:SetHeight(button.tall and M.button + 10 or M.button)
+        if button.glyph then
+            -- With the controller: its Y beside the words, which move over.
+            local pad = H.PadUI()
+            button.glyph:SetShown(pad)
+            button.label:ClearAllPoints()
+            button.label:SetPoint("CENTER", pad and 15 or 0, 0)
+            button:SetLabel(button.label:GetText() or "")
+        end
+    end
     for _, layout in ipairs(layouts) do ns.Try("layout", layout, M) end
     if sizeButton then sizeButton:SetLabel(SIZE_LABEL[ns.db.houseSize] or SIZE_LABEL.auto) end
     if hintText then

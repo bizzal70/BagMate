@@ -350,6 +350,8 @@ H.UseGame(true)
 check(not BagMateHouse:IsShown(), "the game's window is one press away")
 H.UseGame(false)
 check(BagMateHouse:IsShown(), "and so is the way back")
+check(H.View("deposit").go and H.View("deposit").go.glyph and H.View("tidy").go.glyph, "the green buttons carry the controller's Y")
+check(H.glyphFrom ~= nil, "and the Y is drawn one way or the other: " .. tostring(H.glyphFrom))
 -- B after the mouse or keyboard: the game has let go, so B is borrowed.
 do
     local bound = {}

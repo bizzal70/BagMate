@@ -120,6 +120,7 @@ function view.build(_, parent)
     goButton = H.Button(parent, "Tidy now", 220, function() H.PressTidy() end, "go")
     goButton.tall = true
     view.go = goButton
+    H.PadGlyph(goButton)
     goButton:SetPoint("BOTTOMRIGHT", 0, 0)
     H.OnLayout(function(M)
         local width = 520
