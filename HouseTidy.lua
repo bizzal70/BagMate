@@ -119,6 +119,7 @@ function view.build(_, parent)
     note:SetTextColor(0.7, 0.7, 0.7)
     goButton = H.Button(parent, "Tidy now", 220, function() H.PressTidy() end, "go")
     goButton.tall = true
+    view.go = goButton
     goButton:SetPoint("BOTTOMRIGHT", 0, 0)
     H.OnLayout(function(M)
         local width = 520

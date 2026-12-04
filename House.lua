@@ -453,6 +453,7 @@ local function PadKeys(on)
     if on then
         SetOverrideBindingClick(padOwner, true, "PADLSHOULDER", "BagMateHousePrev")
         SetOverrideBindingClick(padOwner, true, "PADRSHOULDER", "BagMateHouseNext")
+        SetOverrideBindingClick(padOwner, true, "PAD4", "BagMateHouseGo")
     end
 end
 
@@ -544,7 +545,7 @@ function H.Layout()
     for _, layout in ipairs(layouts) do ns.Try("layout", layout, M) end
     if sizeButton then sizeButton:SetLabel(SIZE_LABEL[ns.db.houseSize] or SIZE_LABEL.auto) end
     if hintText then
-        hintText:SetText(H.PadUI() and "LB RB tabs   A choose   B back" .. (ns.db.hideBags ~= false and "" or "   LT RT bags") or "")
+        hintText:SetText(H.PadUI() and "LB RB tabs   A choose   Y green button   B back" .. (ns.db.hideBags ~= false and "" or "   LT RT bags") or "")
     end
 end
 function H.OnLayout(fn) layouts[#layouts + 1] = fn end
@@ -746,6 +747,15 @@ local function Create()
         button:RegisterForClicks("AnyDown")
         button:SetScript("OnClick", function() if frame:IsShown() then StepTab(by) end end)
     end
+    -- Y presses the tab's green button, wherever the cursor is.
+    local press = CreateFrame("Button", "BagMateHouseGo", UIParent)
+    press:EnableMouse(false)
+    press:RegisterForClicks("AnyDown")
+    press:SetScript("OnClick", function()
+        local view = frame:IsShown() and views[H.tab]
+        local go = view and view.go
+        if go and go.allowed and go:IsVisible() then go:Click() end
+    end)
 
     local since = 0
     frame:SetScript("OnUpdate", function(_, elapsed)

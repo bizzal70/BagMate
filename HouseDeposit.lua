@@ -141,6 +141,7 @@ function view.build(_, parent)
     })
     goButton = H.Button(panel, "Put in the bank", 220, function() H.PressDeposit() end, "go")
     goButton.tall = true
+    view.go = goButton
     goButton:SetPoint("BOTTOMRIGHT", -12, 12)
     H.OnLayout(function(M)
         local width = H.IsRoomy() and 360 or 340
