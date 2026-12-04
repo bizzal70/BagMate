@@ -14,6 +14,7 @@ local STEP, SLOT = 42, 37            -- the game's own slot and spacing
 local SIDE, TOP, HEADING = 8, 62, 17
 local dress, title, free, heads, seeThrough = nil, nil, nil, {}, {}
 local placed, placedItems, size = nil, nil, nil
+local kept   -- the last grouping, to keep in a fight (see KeepBags)
 local on = false
 
 local GROUPS = {
@@ -51,6 +52,8 @@ function H.PackBags(groups, columns)
     end
     return spots, y + HEADING + bandRows * STEP
 end
+
+local function Key(button) return tostring(button.bagID) .. ":" .. tostring(button:GetID()) end
 
 local function Hold(button)
     -- A slot the game left out (a folded-up bag) stays out.
@@ -131,6 +134,49 @@ local function Plan(game)
         head:Show()
     end
     for index = #groups + 1, #heads do heads[index]:Hide() end
+    local keys, count = {}, 0
+    for _, spot in ipairs(placed) do keys[spot[1]] = Key(spot[1]) end
+    for _, button in ipairs(game.Items) do if Hold(button) then count = count + 1 end end
+    kept = { placed = placed, size = size, keys = keys, count = count }
+end
+
+-- Whether the game's slots are the same buttons for the same bag slots as
+-- at the last grouping.
+local function Same(game)
+    if not kept then return false end
+    local count = 0
+    for _, button in ipairs(game.Items) do
+        if Hold(button) then
+            if kept.keys[button] ~= Key(button) then return false end
+            count = count + 1
+        end
+    end
+    return count == kept.count
+end
+
+-- The controller's D-pad: up, down, left and right go to the slot that is
+-- there on screen (the game counts slots, which the grouping mixes up).
+-- Worked out for every slot at once, so it holds in a fight too.
+function H.PadBags(game)
+    local Pad = H.Pad
+    if not (Pad and placed and H.PadUI() and Pad.Allowed()) then return end
+    local boxes = {}
+    local function Add(frame)
+        local box = type(frame) == "table" and frame.IsVisible and frame:IsVisible() and Pad.Box(frame)
+        if box then boxes[#boxes + 1] = box end
+    end
+    for _, spot in ipairs(placed) do Add(spot[1]) end
+    Add(game.PortraitButton)
+    Add(BagItemSearchBox)
+    Pad.Grid(boxes)
+end
+
+local function Unpad(game)
+    local Pad = H.Pad
+    if not (Pad and kept) then return end
+    for button in pairs(kept.keys) do Pad.Clear(button) end
+    if game then Pad.Clear(game.PortraitButton) end
+    Pad.Clear(BagItemSearchBox)
 end
 
 local function Put(game)
@@ -216,9 +262,18 @@ function H.KeepBags()
     if not on or type(game.Items) ~= "table" or #game.Items == 0 then return end
     FullSize(game)
     if not placed or placedItems ~= game.Items then
-        Plan(game)
-        RefreshFree()
-        Put(game)
+        if InCombatLockdown and InCombatLockdown() and H.PadUI() and Same(game) then
+            -- In a fight the D-pad's ways can't be worked out again: keep
+            -- the last grouping they were worked out for. Regrouped next time.
+            placed, placedItems, size = kept.placed, game.Items, kept.size
+            RefreshFree()
+            Put(game)
+        else
+            Plan(game)
+            RefreshFree()
+            Put(game)
+            H.PadBags(game)
+        end
     elseif Moved(game) then
         Put(game)
     end
@@ -234,7 +289,8 @@ function H.ApplyBags()
     dress:SetShown(want)
     SeeThrough(want)
     if not want then
-        placed, placedItems = nil, nil
+        Unpad(Game())
+        placed, placedItems, kept = nil, nil, nil
         -- The game puts its own slots back the next time they open.
         if Game():IsShown() and CloseBackpack then pcall(CloseBackpack) end
     end

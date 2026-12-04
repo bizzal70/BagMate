@@ -14,6 +14,7 @@ Chars.lua
 Materials.lua
 Bank.lua
 House.lua
+Pad.lua
 HouseBank.lua
 HouseDeposit.lua
 HouseTidy.lua
