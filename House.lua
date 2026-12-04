@@ -843,8 +843,36 @@ local function Create()
     press:SetScript("OnClick", function()
         local view = frame:IsShown() and views[H.tab]
         local go = view and view.go
-        if go and go.allowed and go:IsVisible() then go:Click() end
+        if not (go and go.allowed and go:IsVisible()) then return end
+        -- One press, even if two routes carried it here.
+        local now = GetTime and GetTime() or 0
+        if press.at and now - press.at < 0.25 then return end
+        press.at = now
+        go:Click()
     end)
+    -- While the window has the controller's cursor, the game's own controller
+    -- menus take Y for themselves; so Y is added to them, pressing the same
+    -- invisible button. Taken out again when the cursor leaves or a fight starts.
+    local yGroup
+    local function YOn(on)
+        if not (type(GamepadMode) == "table" and GamepadMode.CreateBindingGroup and GamepadMode.ActivateBindingGroup and GAMEPAD_FACE_TOP) then return end
+        if InCombatLockdown and InCombatLockdown() then return end
+        if not yGroup then
+            local ok, made = pcall(GamepadMode.CreateBindingGroup, "BagMateGreenButton")
+            if not (ok and type(made) == "table" and made.AddButtonBinding) then return end
+            if not pcall(made.AddButtonBinding, made, GAMEPAD_FACE_TOP, "BagMateHouseGo") then return end
+            yGroup = made
+        end
+        if on and not yGroup.active then
+            yGroup.active = pcall(GamepadMode.ActivateBindingGroup, yGroup)
+        elseif not on and yGroup.active then
+            pcall(GamepadMode.DeactivateBindingGroup, yGroup)
+            yGroup.active = false
+        end
+    end
+    H.YOn = YOn
+    frame.FocusGamepad = function() YOn(true) end
+    frame.UnfocusGamepad = function() YOn(false) end
 
     local since = 0
     frame:SetScript("OnUpdate", function(_, elapsed)
@@ -860,6 +888,7 @@ local function Create()
     end)
     frame:SetScript("OnHide", function()
         GameTooltip:Hide()
+        if H.YOn then H.YOn(false) end
         H.PadDetach()
         for _, view in pairs(views) do if view.hide then ns.Try("hide", view.hide) end end
     end)
@@ -992,6 +1021,7 @@ events:SetScript("OnEvent", function(_, event, arg, arg2)
         end
     elseif event == "PLAYER_REGEN_DISABLED" then
         if ClearOverrideBindings then pcall(ClearOverrideBindings, padOwner) end
+        if H.YOn then H.YOn(false) end
     elseif event == "PLAYER_REGEN_ENABLED" then
         if frame and frame:IsShown() then H.PadAttach() end
     elseif event == "ADDON_ACTION_BLOCKED" or event == "ADDON_ACTION_FORBIDDEN" then
