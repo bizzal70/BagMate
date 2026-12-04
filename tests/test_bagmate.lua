@@ -352,20 +352,21 @@ H.UseGame(false)
 check(BagMateHouse:IsShown(), "and so is the way back")
 check(H.View("deposit").go and H.View("deposit").go.glyph and H.View("tidy").go.glyph, "the green buttons carry the controller's Y")
 check(H.glyphFrom ~= nil, "and the Y is drawn one way or the other: " .. tostring(H.glyphFrom))
--- Y with the game's controller menus in charge: added to them while focused.
+-- Y while the game's controller menus hold it: bound back to the green button.
 do
-    local active, group = false, nil
-    GAMEPAD_FACE_TOP = "PAD4"
-    GamepadMode = {
-        CreateBindingGroup = function() group = { buttons = {} }; function group:AddButtonBinding(key, name) self.buttons[key] = name end; return group end,
-        ActivateBindingGroup = function() active = true end,
-        DeactivateBindingGroup = function() active = false end,
-    }
-    BagMateHouse.FocusGamepad()
-    check(active and group.buttons.PAD4 == "BagMateHouseGo", "with the cursor on the window, the game's Y presses the green button")
-    BagMateHouse.UnfocusGamepad()
-    check(not active, "and Y is handed back when the cursor leaves")
-    GamepadMode, GAMEPAD_FACE_TOP = nil, nil
+    local bound = {}
+    SetOverrideBindingClick = function(owner, _, key, name) bound[owner] = bound[owner] or {}; bound[owner][key] = name end
+    ClearOverrideBindings = function(owner) bound[owner] = nil end
+    GetBindingAction = function() return "CLICK SomeoneElse:LeftButton" end
+    for _, f in ipairs(Frames()) do
+        local s = f.__scripts
+        if s.OnUpdate and s.OnEvent and s.OnHide and f ~= BagMateHouse then s.OnUpdate(f, 1) end
+    end
+    local y
+    for _, keys in pairs(bound) do y = y or keys.PAD4 end
+    check(y == "BagMateHouseGo", "when the game takes Y, it is bound back to the green button")
+    check(rawget(BagMateHouse, "FocusGamepad") and rawget(BagMateHouse, "UnfocusGamepad") == nil, "and nothing of the game's own controller tables is touched")
+    SetOverrideBindingClick, ClearOverrideBindings, GetBindingAction = nil, nil, nil
 end
 -- B after the mouse or keyboard: the game has let go, so B is borrowed.
 do
