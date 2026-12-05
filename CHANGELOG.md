@@ -1,5 +1,9 @@
 # BagMate
 
+## 1.0.4
+
+- The game's yellow pointer left on screen after a window closed (holding the stick and D-pad until the screen was tapped) is put away.
+
 ## 1.0.3
 
 - The controller record no longer says "stuck" for the game's pointer when it is hidden (it was set off right after a reload, with nothing wrong).

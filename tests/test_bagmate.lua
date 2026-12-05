@@ -421,5 +421,10 @@ do
     SmartNavigation.GetAlpha = function() return 0 end
     check(ns.PadState().pointer == false, "the pointer faded out: not up")
     SmartNavigation, GamepadMode = nil, nil
+    local put = false
+    GamepadMode = { FrameControlsManager = { shownFrames = {}, GetShownFrameCount = function() return 0 end, FrameHidden = function() end } }
+    SmartNavigation = { IsShown = function() return true end, GetAlpha = function() return 1 end, HideCursor = function() put = true end }
+    check(ns.PadStuck(ns.PadState()), "the pointer left up with nothing open: stuck")
+    SmartNavigation, GamepadMode = nil, nil
     check(BagMateDB.padStuck == nil, "nothing recorded while nothing is stuck")
 end

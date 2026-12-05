@@ -80,6 +80,14 @@ local function Release()
         if ok and not shown then gone[#gone + 1] = frame end
     end
     for _, frame in ipairs(gone) do pcall(manager.FrameHidden, manager, frame) end
+    -- The game's yellow pointer left up with no window of its own open: put
+    -- away with the game's own HideCursor, which gives back the stick and D-pad.
+    local nav = SmartNavigation
+    local okCount, count = pcall(manager.GetShownFrameCount, manager)
+    if okCount and count == 0 and type(nav) == "table" and nav.HideCursor and ns.PadState().pointer then
+        pcall(nav.HideCursor, nav)
+        return #gone + 1
+    end
     return #gone
 end
 
@@ -114,7 +122,7 @@ local function Check()
     local after = ns.PadState()
     ns.db.padStuck[1].fixed = not ns.PadStuck(after)
     if ns.db.padStuck[1].fixed then
-        ns.Print("the controller was stuck on a closed window (" .. table.concat(state.frames, ", ") .. "). Freed it; noted for a fix.")
+        ns.Print("the controller was stuck after a window closed. Freed it; noted for a fix.")
     else
         ns.Print("the controller looks stuck (" .. table.concat(state.sets, ", ") .. "). Noted for a fix: tap the screen or type /reload to carry on.")
     end
