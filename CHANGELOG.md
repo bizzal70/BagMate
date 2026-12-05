@@ -1,5 +1,9 @@
 # BagMate
 
+## 1.0.7
+
+- **Controller record, for testing:** while you test, the chat shows what the controller is doing: each button layer the game turns on or off and which code asked for it, the ring menu opening and closing, and this window taking the controller and letting it go. Every line is also kept in the saved data, and anything left stuck is saved with the lines before it. Type **/padlog off** to stop the chat lines (they are still kept) and **/padlog on** to see them again. TalentMate, MailMate, AuctionMate and BagMate all keep the record, and only one of them writes to chat.
+
 ## 1.0.6
 
 - **Controller record:** notes every button layer the game turns on or off and which code asked for it, and whether the game's ring menu is open, so the next time the controller gets stuck the record names the cause. The open ring menu is no longer mistaken for a stuck controller.
