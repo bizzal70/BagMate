@@ -401,3 +401,15 @@ check(not BagMateHouse:IsShown(), "and the window goes")
 check(BagMateDB.debugLog == nil, "no test notes are kept")
 local noted = ns.ErrorText()
 check(noted:find(": 0 errors", 1, true), "nothing went wrong on the way: " .. noted)
+
+-- The controller record (PadWatch.lua): reads only, and calls it stuck only
+-- when the game holds windows (or its pointer) with none on screen.
+do
+    check(ns.PadStuck({ frames = {}, open = 0 }) == false, "nothing held: not stuck")
+    check(ns.PadStuck({ frames = { "GossipFrame" }, open = 1 }) == false, "a window open: not stuck")
+    check(ns.PadStuck({ frames = { "GossipFrame (hidden)" }, open = 0 }) == true, "a window held but gone: stuck")
+    check(ns.PadStuck({ frames = {}, open = 0, pointer = true }) == true, "the pointer up with nothing open: stuck")
+    check(ns.PadStuck({ none = true, frames = {}, open = 0 }) == false, "no controller manager: never stuck")
+    check(pcall(ns.PadNote, "test") , "a note is taken without the game's controller manager")
+    check(BagMateDB.padStuck == nil, "nothing recorded while nothing is stuck")
+end

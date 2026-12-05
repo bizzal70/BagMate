@@ -1,5 +1,9 @@
 # BagMate
 
+## 1.0.1
+
+- A record for a rare controller fault: now and then, after talking to someone, the controller stayed in pointer mode until the screen was tapped. If it looks stuck with nothing open, BagMate says so in chat and keeps a note of what the game still thought was open, so it can be fixed.
+
 ## 1.0.0
 
 - The first release: a clean bank window (Bank, Deposit, Tidy up, Bank slots and Your characters) and one clean bag window grouped by kind, for keyboard, controller and touch.

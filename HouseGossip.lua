@@ -82,12 +82,14 @@ function H.BankerChat()
     visit = visit + 1
     local mine = visit
     Hide()
+    if ns.PadNote then pcall(ns.PadNote, "banker skipped") end
 
     pcall(C_GossipInfo.SelectOption, option.gossipOptionID)
     C_Timer.After(WAIT, function()
         if mine ~= visit or not hidden then return end
         if GossipFrame:IsShown() and not ns.bankOpen then
             Show()
+            if ns.PadNote then pcall(ns.PadNote, "banker chat shown after all") end
             local manager = PadManager()
             if manager and manager.FrameShown then pcall(manager.FrameShown, manager, GossipFrame) end
         end
