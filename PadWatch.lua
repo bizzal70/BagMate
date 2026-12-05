@@ -5,8 +5,14 @@ local _, ns = ...
 -- in the game) until the screen was tapped or the game reloaded. This keeps
 -- the last things that happened (chats, the bank, BagMate's own steps) and,
 -- if the controller looks stuck with nothing open, a snapshot of what the
--- game thinks is still open, in BagMateDB.padStuck. It only reads: nothing
--- of the game's is called or changed.
+-- game thinks is still open, in BagMateDB.padStuck.
+--
+-- What stuck means: the game's controller keeps a stack of button layers
+-- (GamepadSharedUtility.InputBindingManager); a window's layer takes A, B and
+-- the D-pad, and while any such layer is on the stack the X prompt is gone
+-- (IsOnlyCoreBindingSetActive). A window the game still holds after it has
+-- gone keeps its layer there. Such a window is let go with the game's own
+-- FrameHidden, the call every window here already makes on closing.
 
 local H = ns.H
 local TRAIL, KEEP = 30, 10
@@ -38,6 +44,13 @@ function ns.PadState()
         end
     end
     if manager.focusedFrame then state.active = Name(manager.focusedFrame) end
+    state.sets = {}
+    local bindings = GamepadSharedUtility and GamepadSharedUtility.InputBindingManager
+    if type(bindings) == "table" and type(bindings.bindingSetStack) == "table" then
+        for _, set in ipairs(bindings.bindingSetStack) do
+            if type(set) == "table" and not set.treatBindsAsCore then state.sets[#state.sets + 1] = tostring(set.name) end
+        end
+    end
     local nav = SmartNavigation
     if type(nav) == "table" and nav.IsCursorHidden then
         local ok, hidden = pcall(nav.IsCursorHidden, nav)
@@ -46,17 +59,30 @@ function ns.PadState()
     return state
 end
 
--- Stuck: the manager still holds frames (or keeps the UI focused, or shows
--- its pointer) while none of them is on screen.
+-- Stuck: none of the windows the game holds is on screen, yet it still
+-- holds one, or a window's button layer, or shows its pointer.
 function ns.PadStuck(state)
     if state.none or state.open > 0 then return false end
-    return #state.frames > 0 or state.focused or state.pointer or false
+    return #state.frames > 0 or #(state.sets or {}) > 0 or state.pointer or false
+end
+
+-- Lets go of the windows the game holds that are no longer on screen.
+local function Release()
+    local manager = Manager()
+    if not (manager and manager.FrameHidden and type(manager.shownFrames) == "table") then return 0 end
+    local gone = {}
+    for _, frame in ipairs(manager.shownFrames) do
+        local ok, shown = pcall(frame.IsShown, frame)
+        if ok and not shown then gone[#gone + 1] = frame end
+    end
+    for _, frame in ipairs(gone) do pcall(manager.FrameHidden, manager, frame) end
+    return #gone
 end
 
 function ns.PadNote(what)
     local state = ns.PadState()
-    trail[#trail + 1] = ("%s %s: %d held, %d open%s%s"):format(date and date("%H:%M:%S") or "", what,
-        #state.frames, state.open, state.focused and ", focused" or "", state.pointer and ", pointer" or "")
+    trail[#trail + 1] = ("%s %s: %d held, %d open, layers %s%s%s"):format(date and date("%H:%M:%S") or "", what,
+        #state.frames, state.open, table.concat(state.sets or {}, "+"), state.focused and ", focused" or "", state.pointer and ", pointer" or "")
     while #trail > TRAIL do table.remove(trail, 1) end
 end
 
@@ -75,11 +101,19 @@ local function Check()
     for index, line in ipairs(trail) do copy[index] = line end
     table.insert(ns.db.padStuck, 1, {
         when = date and date("%Y-%m-%d %H:%M:%S") or "",
-        held = state.frames, active = state.active, focused = state.focused, pointer = state.pointer,
+        held = state.frames, layers = state.sets, active = state.active, focused = state.focused, pointer = state.pointer,
         trail = copy,
     })
     while #ns.db.padStuck > KEEP do table.remove(ns.db.padStuck) end
-    ns.Print("the controller looks stuck in pointer mode. Noted for a fix: tap the screen or type /reload to carry on.")
+    local released = Release()
+    ns.db.padStuck[1].released = released
+    local after = ns.PadState()
+    ns.db.padStuck[1].fixed = not ns.PadStuck(after)
+    if ns.db.padStuck[1].fixed then
+        ns.Print("the controller was stuck on a closed window (" .. table.concat(state.frames, ", ") .. "). Freed it; noted for a fix.")
+    else
+        ns.Print("the controller looks stuck (" .. table.concat(state.sets, ", ") .. "). Noted for a fix: tap the screen or type /reload to carry on.")
+    end
 end
 
 local EVENTS = {

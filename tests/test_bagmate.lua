@@ -409,6 +409,8 @@ do
     check(ns.PadStuck({ frames = { "GossipFrame" }, open = 1 }) == false, "a window open: not stuck")
     check(ns.PadStuck({ frames = { "GossipFrame (hidden)" }, open = 0 }) == true, "a window held but gone: stuck")
     check(ns.PadStuck({ frames = {}, open = 0, pointer = true }) == true, "the pointer up with nothing open: stuck")
+    check(ns.PadStuck({ frames = {}, open = 0, sets = { "TalentMateFooter" } }) == true, "a window's button layer left with nothing open: stuck")
+    check(ns.PadStuck({ frames = { "TalentMateHouse" }, open = 1, sets = { "TalentMateFooter" } }) == false, "a window's layer while it is open: not stuck")
     check(ns.PadStuck({ none = true, frames = {}, open = 0 }) == false, "no controller manager: never stuck")
     check(pcall(ns.PadNote, "test") , "a note is taken without the game's controller manager")
     check(BagMateDB.padStuck == nil, "nothing recorded while nothing is stuck")

@@ -1,5 +1,9 @@
 # BagMate
 
+## 1.0.2
+
+- The controller record also looks at the game's button layers (what hides the X prompt and takes the buttons), and lets go of a window the game still holds after it has closed, which frees the controller.
+
 ## 1.0.1
 
 - A record for a rare controller fault: now and then, after talking to someone, the controller stayed in pointer mode until the screen was tapped. If it looks stuck with nothing open, BagMate says so in chat and keeps a note of what the game still thought was open, so it can be fixed.
