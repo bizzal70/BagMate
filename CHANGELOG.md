@@ -1,5 +1,9 @@
 # BagMate
 
+## 1.0.3
+
+- The controller record no longer says "stuck" for the game's pointer when it is hidden (it was set off right after a reload, with nothing wrong).
+
 ## 1.0.2
 
 - The controller record also looks at the game's button layers (what hides the X prompt and takes the buttons), and lets go of a window the game still holds after it has closed, which frees the controller.

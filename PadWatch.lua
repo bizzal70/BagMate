@@ -52,9 +52,13 @@ function ns.PadState()
         end
     end
     local nav = SmartNavigation
-    if type(nav) == "table" and nav.IsCursorHidden then
-        local ok, hidden = pcall(nav.IsCursorHidden, nav)
-        if ok then state.pointer = not hidden end
+    -- The pointer is up only when shown and not faded out (the game's own
+    -- IsCursorHidden looks at the fade alone, and the pointer starts hidden
+    -- but unfaded after a reload).
+    if type(nav) == "table" and nav.IsShown and nav.GetAlpha then
+        local okShown, shown = pcall(nav.IsShown, nav)
+        local okAlpha, alpha = pcall(nav.GetAlpha, nav)
+        state.pointer = okShown and okAlpha and shown and type(alpha) == "number" and alpha > 0.5 or false
     end
     return state
 end

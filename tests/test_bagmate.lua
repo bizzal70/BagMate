@@ -413,5 +413,13 @@ do
     check(ns.PadStuck({ frames = { "TalentMateHouse" }, open = 1, sets = { "TalentMateFooter" } }) == false, "a window's layer while it is open: not stuck")
     check(ns.PadStuck({ none = true, frames = {}, open = 0 }) == false, "no controller manager: never stuck")
     check(pcall(ns.PadNote, "test") , "a note is taken without the game's controller manager")
+    GamepadMode = { FrameControlsManager = { shownFrames = {} } }
+    SmartNavigation = { IsShown = function() return false end, GetAlpha = function() return 1 end }
+    check(ns.PadState().pointer == false, "the pointer hidden but not faded: not up")
+    SmartNavigation.IsShown = function() return true end
+    check(ns.PadState().pointer == true, "the pointer shown and not faded: up")
+    SmartNavigation.GetAlpha = function() return 0 end
+    check(ns.PadState().pointer == false, "the pointer faded out: not up")
+    SmartNavigation, GamepadMode = nil, nil
     check(BagMateDB.padStuck == nil, "nothing recorded while nothing is stuck")
 end
