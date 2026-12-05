@@ -428,3 +428,23 @@ do
     SmartNavigation, GamepadMode = nil, nil
     check(BagMateDB.padStuck == nil, "nothing recorded while nothing is stuck")
 end
+
+-- Closed in a fight, the game still holds the window (it allows no changes to
+-- the controller then): let go once the fight is over, and the game's yellow
+-- pointer left up with nothing open is put away.
+do
+    local H = ns.H
+    local window = H.Frame()
+    if window then window:Hide() end
+    local let, put = nil, false
+    GamepadMode = { FrameControlsManager = { shownFrames = { window }, GetShownFrameCount = function() return 0 end,
+        FrameHidden = function(_, f) let = f end } }
+    SmartNavigation = { IsShown = function() return true end, GetAlpha = function() return 1 end, HideCursor = function() put = true end }
+    Fire("PLAYER_REGEN_ENABLED")
+    check(window == nil or let == window, "closed in a fight: the game is told once the fight is over")
+    check(put, "the game's pointer left up with nothing open is put away")
+    GamepadMode.FrameControlsManager.GetShownFrameCount = function() return 1 end
+    put = false
+    check(not H.PointerLeftOver() and not put, "while a game window is open the pointer is left alone")
+    GamepadMode, SmartNavigation = nil, nil
+end
