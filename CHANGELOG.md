@@ -1,5 +1,9 @@
 # BagMate
 
+## 1.0.6
+
+- **Controller record:** notes every button layer the game turns on or off and which code asked for it, and whether the game's ring menu is open, so the next time the controller gets stuck the record names the cause. The open ring menu is no longer mistaken for a stuck controller.
+
 ## 1.0.5
 
 - **Closed in a fight:** the game is told the window has gone as soon as the fight is over, which frees the controller's buttons and the X prompt (before, the screen had to be tapped).

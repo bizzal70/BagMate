@@ -427,6 +427,45 @@ do
     check(ns.PadStuck(ns.PadState()), "the pointer left up with nothing open: stuck")
     SmartNavigation, GamepadMode = nil, nil
     check(BagMateDB.padStuck == nil, "nothing recorded while nothing is stuck")
+
+    -- The ring menu open holds its own layer: not stuck.
+    GamepadMode = { FrameControlsManager = { shownFrames = {} } }
+    GamepadRadial = { IsShown = function() return true end }
+    local ringState = ns.PadState()
+    ringState.sets = { "RadialBindings_67" }
+    check(ns.PadStuck(ringState) == false, "the ring menu open: not stuck")
+    GamepadRadial.IsShown = function() return false end
+    ringState = ns.PadState()
+    ringState.sets = { "RadialBindings_67" }
+    check(ns.PadStuck(ringState) == true, "the ring's layer left with the ring gone: stuck")
+
+    -- Who asked for a layer, from the game's call list.
+    local stack = '[string "@Interface/AddOns/Blizzard_Gamepad/UI/Radials/GamepadRadial.lua"]:530: in function <x>\n'
+        .. 'Interface\\AddOns\\TalentMate\\House.lua:917: in function <y>\n'
+        .. '[string "@Interface/AddOns/Blizzard_Gamepad/UI/Radials/GamepadRadial.lua"]:530: again\n'
+    local callers = ns.PadCallers(stack)
+    check(callers[1] == "Blizzard_Gamepad/UI/Radials/GamepadRadial.lua:530", "the game's file and line: " .. tostring(callers[1]))
+    check(callers[2] == "TalentMate/House.lua:917", "an addon's file and line: " .. tostring(callers[2]))
+    check(#callers == 2, "each place once")
+    check(ns.PadAddonCalled(callers) == true, "an addon on the list is flagged")
+    check(ns.PadAddonCalled({ callers[1] }) == false, "the game alone is not")
+
+    -- The layer hooks: the game's own calls still run, and are noted.
+    local ran = 0
+    GamepadSharedUtility = { InputBindingManager = {
+        AddBindingSet = function() ran = ran + 1 end, RemoveSet = function() ran = ran + 1 end, ClearBindings = function() ran = ran + 1 end } }
+    local shows = {}
+    GamepadRadial = { IsShown = function() return false end, HookScript = function(_, script, fn) shows[script] = fn end }
+    ns.PadHook()
+    local manager = GamepadSharedUtility.InputBindingManager
+    manager:AddBindingSet({ name = "RadialBindings_67" })
+    manager:RemoveSet({ name = "RadialBindings_67" })
+    manager:AddBindingSet({ name = "Core", treatBindsAsCore = true })
+    manager:ClearBindings()
+    check(ran == 4, "the game's own layer calls all ran")
+    check(shows.OnShow and shows.OnHide, "the ring's opening and closing are watched")
+    check(pcall(shows.OnShow) and pcall(shows.OnHide), "and noted without trouble")
+    GamepadSharedUtility, GamepadRadial, GamepadMode = nil, nil, nil
 end
 
 -- Closed in a fight, the game still holds the window (it allows no changes to

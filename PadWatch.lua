@@ -15,8 +15,12 @@ local _, ns = ...
 -- FrameHidden, the call every window here already makes on closing.
 
 local H = ns.H
-local TRAIL, KEEP = 30, 10
+local TRAIL, KEEP, LAYERS = 30, 10, 40
 local trail = {}
+-- Every button layer the game turns on or off, with what asked for it: the
+-- game's own code or an addon's. The stuck layer seen so far is the ring
+-- menu's (RadialBindings) with the ring gone; this names who left it.
+local layers = {}
 
 local function Manager()
     return type(GamepadMode) == "table" and type(GamepadMode.FrameControlsManager) == "table" and GamepadMode.FrameControlsManager or nil
@@ -51,6 +55,12 @@ function ns.PadState()
             if type(set) == "table" and not set.treatBindsAsCore then state.sets[#state.sets + 1] = tostring(set.name) end
         end
     end
+    -- The ring menu open holds its own layer, as it should.
+    local ring = GamepadRadial
+    if type(ring) == "table" and ring.IsShown then
+        local ok, shown = pcall(ring.IsShown, ring)
+        state.ring = ok and shown and true or false
+    end
     local nav = SmartNavigation
     -- The pointer is up only when shown and not faded out (the game's own
     -- IsCursorHidden looks at the fade alone, and the pointer starts hidden
@@ -66,7 +76,7 @@ end
 -- Stuck: none of the windows the game holds is on screen, yet it still
 -- holds one, or a window's button layer, or shows its pointer.
 function ns.PadStuck(state)
-    if state.none or state.open > 0 then return false end
+    if state.none or state.open > 0 or state.ring then return false end
     return #state.frames > 0 or #(state.sets or {}) > 0 or state.pointer or false
 end
 
@@ -91,6 +101,58 @@ local function Release()
     return #gone
 end
 
+-- The files and lines that asked, outermost last: "Blizzard_X/File.lua:12".
+function ns.PadCallers(text)
+    local out, seen = {}, {}
+    if type(text) ~= "string" then return out end
+    for path, line in text:gmatch("AddOns[/\\]([^:\"%]%[]+%.lua)[\"%]]*:(%d+)") do
+        local where = path:gsub("\\", "/") .. ":" .. line
+        if not seen[where] and not where:find("BagMate/PadWatch", 1, true) then
+            seen[where] = true
+            out[#out + 1] = where
+            if #out >= 8 then break end
+        end
+    end
+    return out
+end
+
+-- True when anything but the game's own code is on the list.
+function ns.PadAddonCalled(callers)
+    for _, where in ipairs(callers or {}) do
+        if not where:find("^Blizzard_") then return true end
+    end
+    return false
+end
+
+local function Layer(sign, set)
+    if type(set) ~= "table" or set.treatBindsAsCore then return end
+    local ok, text = pcall(debugstack or function() return "" end, 3, 14, 0)
+    local callers = ns.PadCallers(ok and text or "")
+    local fight = InCombatLockdown and InCombatLockdown() and " (fight)" or ""
+    layers[#layers + 1] = ("%s %s%s%s%s <- %s"):format(date and date("%H:%M:%S") or "", sign, tostring(set.name), fight,
+        ns.PadAddonCalled(callers) and " ADDON" or "", table.concat(callers, " < "))
+    while #layers > LAYERS do table.remove(layers, 1) end
+end
+
+local hooked = false
+local function Hook()
+    if hooked then return end
+    local bindings = GamepadSharedUtility and GamepadSharedUtility.InputBindingManager
+    if not (hooksecurefunc and type(bindings) == "table" and bindings.AddBindingSet and bindings.RemoveSet) then return end
+    hooked = true
+    hooksecurefunc(bindings, "AddBindingSet", function(_, set) pcall(Layer, "+", set) end)
+    hooksecurefunc(bindings, "RemoveSet", function(_, set) pcall(Layer, "-", set) end)
+    if bindings.ClearBindings then
+        hooksecurefunc(bindings, "ClearBindings", function() pcall(Layer, "-", { name = "ALL (tap or mode change)" }) end)
+    end
+    local ring = GamepadRadial
+    if type(ring) == "table" and ring.HookScript then
+        pcall(ring.HookScript, ring, "OnShow", function() if ns.db then pcall(ns.PadNote, "ring opened") end end)
+        pcall(ring.HookScript, ring, "OnHide", function() if ns.db then pcall(ns.PadNote, "ring closed") end end)
+    end
+end
+ns.PadHook = Hook
+
 function ns.PadNote(what)
     local state = ns.PadState()
     trail[#trail + 1] = ("%s %s: %d held, %d open, layers %s%s%s"):format(date and date("%H:%M:%S") or "", what,
@@ -100,6 +162,7 @@ end
 
 local stuckSince, noted = nil, false
 local function Check()
+    Hook()
     if not (ns.db and H.PadUI and H.PadUI()) then return end
     if InCombatLockdown and InCombatLockdown() then return end
     local state = ns.PadState()
@@ -109,12 +172,13 @@ local function Check()
     if noted or now - stuckSince < 2 then return end
     noted = true
     ns.db.padStuck = type(ns.db.padStuck) == "table" and ns.db.padStuck or {}
-    local copy = {}
+    local copy, layerCopy = {}, {}
     for index, line in ipairs(trail) do copy[index] = line end
+    for index, line in ipairs(layers) do layerCopy[index] = line end
     table.insert(ns.db.padStuck, 1, {
         when = date and date("%Y-%m-%d %H:%M:%S") or "",
         held = state.frames, layers = state.sets, active = state.active, focused = state.focused, pointer = state.pointer,
-        trail = copy,
+        trail = copy, layerLog = layerCopy,
     })
     while #ns.db.padStuck > KEEP do table.remove(ns.db.padStuck) end
     local released = Release()
