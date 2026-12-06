@@ -91,6 +91,7 @@ end
 -- "4/6 Linen Cloth" or "Linen Cloth: 4/6": the name and how many.
 local function Objective(text, required)
     if type(text) ~= "string" then return end
+    text = text:gsub("%s*%(.-%)%s*$", "")
     local name, _, need = text:match("^(.-):%s*(%d+)%s*/%s*(%d+)%s*$")
     if not name then _, need, name = text:match("^%s*(%d+)%s*/%s*(%d+)%s+(.-)%s*$") end
     if name then name = Trim(name) end

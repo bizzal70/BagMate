@@ -1,5 +1,10 @@
 # BagMate
 
+## 1.0.12
+
+- **What your quests ask for goes in the Quest group:** Goretusk Liver, Golem Isospring and such, even though the game calls them crafting reagents, in the bags and in the bank list (now first). Kept there until the quest is handed in.
+- **A quest goal marked (Complete) is still read.**
+
 ## 1.0.11
 
 - **The controller cursor does less in the background:** it only looks the window over while a controller is in use, and once a second (not four times) while it stays on one button.

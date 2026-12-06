@@ -280,6 +280,13 @@ C_QuestLog = { GetNumQuestLogEntries = function() return 1 end, GetInfo = functi
     GetQuestObjectives = function() return { { type = "item", text = "0/5 Copper Ore", numRequired = 5 } } end }
 H.ShowTab("deposit")
 check(Said("Put 2 stacks in the bank") and Said("a quest asks for 5"), "materials go, what a quest wants stays")
+local function QuestNeedOf(id)
+    for _, item in ipairs(ns.BagItems()) do if item.id == id then return item.questNeed end end
+end
+check(QuestNeedOf(2770) and not QuestNeedOf(2589), "what a quest asks for is marked as a quest item, though the game calls it a material")
+C_QuestLog.GetQuestObjectives = function() return { { type = "item", text = "5/5 Copper Ore (Complete)", numRequired = 5, finished = true } } end
+check(QuestNeedOf(2770), "and still once the goal is done, until it's handed in")
+C_QuestLog.GetQuestObjectives = function() return { { type = "item", text = "0/5 Copper Ore", numRequired = 5 } } end
 JunkMate_KeepInBags = function(id) return id == 2589 end
 H.RefreshDeposit()
 check(Said("JunkMate: to mail or sell"), "and what JunkMate set aside")

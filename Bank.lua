@@ -63,9 +63,22 @@ end
 
 local QUEST = Enum and Enum.ItemClass and Enum.ItemClass.Questitem or 12
 
+-- Lower-case names of what the quests in your log ask for, done or not:
+-- you hand them in, so they are quest items even when the game says
+-- "Crafting Reagent".
+local function QuestNames()
+    local names = {}
+    local ok, needs = pcall(ns.QuestNeeds)
+    if ok and type(needs) == "table" then
+        for name in pairs(needs) do if type(name) == "string" then names[name:lower()] = true end end
+    end
+    return names
+end
+
 local function Read(containers, where)
     local list = {}
     if not C_Container then return list end
+    local questNames = ns.QuestNeeds and QuestNames() or {}
     for _, bag in ipairs(containers) do
         local slots = tonumber((Call(C_Container.GetContainerNumSlots, bag))) or 0
         for slot = 1, slots do
@@ -85,6 +98,8 @@ local function Read(containers, where)
                     maxStack = tonumber(maxStack) or 1, link = link,
                     name = (type(link) == "string" and Usable(link) and link:match("%[(.-)%]")) or (ns.ItemFacts(id)) }
                 if list[#list].name == "" then list[#list].name = (ns.ItemFacts(id)) end
+                local name = list[#list].name
+                list[#list].questNeed = type(name) == "string" and questNames[name:lower()] or nil
             end
         end
     end
@@ -107,13 +122,13 @@ end
 
 -- Headings for a list, in order.
 local GROUPS = {
+    { "Quest items", function(item) return item.quest or item.questNeed end },
     { "Materials", function(item) return ns.KindOf(item) ~= nil and ns.KindOf(item).key ~= "disenchant" and item.classID ~= 9 end },
     { "Recipes", function(item) return item.classID == 9 end },
     { "Weapons and armor", function(item) return item.classID == 2 or item.classID == 4 end },
     { "Food, potions and such", function(item) return item.classID == 0 end },
     { "Bags", function(item) return item.classID == 1 or item.classID == 11 end },
     { "Ammo", function(item) return item.classID == 6 end },
-    { "Quest items", function(item) return item.quest end },
 }
 -- Stacks of one thing as one row, in groups, by name; `words` narrows it.
 function ns.Merge(items, words)

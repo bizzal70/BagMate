@@ -18,7 +18,7 @@ local kept   -- the last grouping, to keep in a fight (see KeepBags)
 local on = false
 
 local GROUPS = {
-    { "Quest", function(item) return item.quest end },
+    { "Quest", function(item) return item.quest or item.questNeed end },
     { "Gear", function(item) return (item.classID == 2 or item.classID == 4) and (item.quality or 1) > 0 end },
     { "Consumables", function(item) return item.classID == 0 and not ns.KindOf(item) end },
     { "Materials", function(item) return ns.KindOf(item) ~= nil and ns.KindOf(item).key ~= "disenchant" and item.classID ~= 9 end },
