@@ -144,6 +144,9 @@ do
     game.h = 10
     H.KeepBags()
     check(game.h > 100 and game.Items[1].point[2] == game, "and it is put back when the game lays them out again")
+    game.Items[16].point = { "TOPLEFT", game, "TOPLEFT", 999, 999 }
+    H.KeepBags()
+    check(game.Items[16].point[4] ~= 999, "the last slot moved out of place is noticed too")
     ns.db.bags = false
     H.ApplyBags()
     check(not H.BagsOn(), "the setting leaves the game's bags alone")

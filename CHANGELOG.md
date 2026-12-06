@@ -1,5 +1,10 @@
 # BagMate
 
+## 1.0.10
+
+- **Lighter while your bags are open:** the check that keeps the bag slots grouped (it runs every frame, so they never show ungrouped) no longer leaves anything behind for the game to clean up, which matters most on a handheld.
+- Errors from other addons cost less: BagMate only looks closer when an error could be its own, and not again for the same error repeating.
+
 ## 1.0.9
 
 - **No controller notes in chat, ever.** The test switch (/padlog) is gone, so the controller lines can't fill your chat any more, even if you had turned them on while testing. The record is still kept quietly in the saved data. Chat only speaks up if the controller really is stuck, to say how to free it.

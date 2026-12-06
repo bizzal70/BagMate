@@ -188,15 +188,14 @@ local function Put(game)
 end
 
 -- Whether the game has laid the slots out again since.
+-- The first and last slots tell (nothing new made: this runs every frame).
+local function Off(game, spot)
+    if not spot then return false end
+    local _, to, _, x, y = spot[1]:GetPoint(1)
+    return to ~= game or math.abs((x or 0) - spot[2]) > 0.5 or math.abs((y or 0) - spot[3]) > 0.5
+end
 local function Moved(game)
-    local count = #placed
-    for _, index in ipairs({ 1, count }) do
-        local spot = placed[index]
-        if spot then
-            local _, to, _, x, y = spot[1]:GetPoint(1)
-            if to ~= game or math.abs((x or 0) - spot[2]) > 0.5 or math.abs((y or 0) - spot[3]) > 0.5 then return true end
-        end
-    end
+    if Off(game, placed[1]) or Off(game, placed[#placed]) then return true end
     return math.abs((game:GetHeight() or 0) - size[2]) > 0.5 or math.abs((game:GetWidth() or 0) - size[1]) > 0.5
 end
 
@@ -251,7 +250,12 @@ local function Create()
     title:SetPoint("TOPLEFT", 54, -9)
     free = H.Text(dress.over, "GameFontHighlightSmall")
     free:SetPoint("LEFT", title, "RIGHT", 8, 0)
-    dress:SetScript("OnUpdate", function() ns.Try("bags", H.KeepBags) end)
+    -- Every frame, so the slots never show ungrouped; nothing new is made
+    -- each time (a plain pcall, noted only if it fails).
+    dress:SetScript("OnUpdate", function()
+        local ok, problem = pcall(H.KeepBags)
+        if not ok and ns.LogError then pcall(ns.LogError, "bags", problem, debugstack and debugstack(1) or "") end
+    end)
     dress:SetScript("OnHide", function() placed, placedItems = nil, nil end)
 end
 
