@@ -1,5 +1,10 @@
 # BagMate
 
+## 1.0.11
+
+- **The controller cursor does less in the background:** it only looks the window over while a controller is in use, and once a second (not four times) while it stays on one button.
+- **The controller recorder only notes things while a controller is in use.**
+
 ## 1.0.10
 
 - **Lighter while your bags are open:** the check that keeps the bag slots grouped (it runs every frame, so they never show ungrouped) no longer leaves anything behind for the game to clean up, which matters most on a handheld.
