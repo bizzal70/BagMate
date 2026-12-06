@@ -30,6 +30,7 @@ H.M = COMPACT
 local TABS = {
     { key = "bank", label = "Bank" }, { key = "deposit", label = "Deposit" },
     { key = "tidy", label = "Tidy up", need = function() return ns.JunkMate() end },
+    { key = "recipes", label = "Recipes", need = function() return ns.AuctionMate and ns.AuctionMate() end },
     { key = "slots", label = "Bank slots" }, { key = "alts", label = "Your characters" },
 }
 local ARM_TIME = 4

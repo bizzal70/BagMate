@@ -2,7 +2,7 @@
 ## Title: BagMate
 ## Notes: A clean bank window and clean bags for keyboard, controller and touch: move things in a press, put materials in all at once, and see what each of your characters keeps. Type /bagmate.
 ## Author: bizzal70
-## Version: 1.0.12
+## Version: 1.1.0
 ## SavedVariables: BagMateDB
 ## OptionalDeps: AltGlance, JunkMate
 ## IconTexture: Interface\Icons\INV_Misc_Bag_10
@@ -19,6 +19,7 @@ Pad.lua
 HouseBank.lua
 HouseDeposit.lua
 HouseTidy.lua
+HouseRecipes.lua
 HouseSlots.lua
 HouseAlts.lua
 HouseGossip.lua

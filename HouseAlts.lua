@@ -148,5 +148,6 @@ events:SetScript("OnEvent", function()
     C_Timer.After(1.2, function()
         local frame = H.Frame()
         if ns.bankOpen and frame and frame:IsShown() and ns.JunkMate() then ns.Try("CountTidy", H.CountTidy) end
+        if ns.bankOpen and frame and frame:IsShown() and ns.AuctionMate and ns.AuctionMate() then ns.Try("CountRecipes", H.CountRecipes) end
     end)
 end)

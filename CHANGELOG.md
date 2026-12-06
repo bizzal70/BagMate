@@ -1,5 +1,10 @@
 # BagMate
 
+## 1.1.0
+
+- **Recipes tab.** With AuctionMate installed, the recipes you looked at lately (and the ones you asked for at the crafting window) whose reagents are in your bank, right in the bank window. Choose one to see what it takes and what the bank has, then press **Take for one craft** (Y on a controller, or press the recipe again). AuctionMate's separate list beside the bank stays away while this window is up, so the controller stays here.
+- The first time after updating, quit the game and start it again (a new file was added).
+
 ## 1.0.12
 
 - **What your quests ask for goes in the Quest group:** Goretusk Liver, Golem Isospring and such, even though the game calls them crafting reagents, in the bags and in the bank list (now first). Kept there until the quest is handed in.

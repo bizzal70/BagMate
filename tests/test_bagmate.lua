@@ -328,6 +328,33 @@ PLAN = {}
 ran[2]("Tidy up: 1 to the bank.")
 check(Said("Tidy up: 1 to the bank.") and Said("everything is where it should be"), "and says what it did")
 
+-- Recipes (AuctionMate's reagents from the bank).
+check(not ns.AuctionMate(), "no Recipes tab without AuctionMate")
+local taken
+local RECIPES = {
+    { name = "Bolt of Linen Cloth", asked = true, enough = true, icon = "icon-linen", detail = "x",
+      takes = { { id = 2589, name = "Linen Cloth", take = 2, bank = 9, icon = "icon-linen" } } },
+    { name = "Roasted Boar Meat", asked = false, enough = false, detail = "y",
+      takes = { { id = 769, name = "Chunk of Boar Meat", take = 1, bank = 1 } } },
+}
+AuctionMate_BankRecipes = function() return RECIPES end
+AuctionMate_TakeBankRecipe = function(name) taken = name; return true end
+AuctionMate_BankRecipesBusy = function() return taken ~= nil end
+H.PlaceTabs()
+H.ShowTab("recipes")
+check(H.Current() == "recipes" and Row("Bolt of Linen Cloth") and Row("Roasted Boar Meat"), "AuctionMate's recipes are listed in the bank window")
+check(Words(ByLabel("Recipes (2)")) ~= "", "the tab counts them")
+check(Said("Linen Cloth x2") and Said("bank has 9") and Said("You asked for this"), "the first one is chosen, with what it takes")
+Click(Row("Roasted Boar Meat"))
+check(Said("Chunk of Boar Meat x1") and Said("Not enough in the bank for a whole craft"), "choosing another shows its own")
+check(H.View("recipes").target() == ByLabel("Take for one craft"), "Y goes to the green button")
+Click(ByLabel("Take for one craft"))
+check(taken == "Roasted Boar Meat" and Said("Taking Roasted Boar Meat"), "the green button has AuctionMate take one craft's worth")
+taken = nil
+BagMate_RecipesDone("Took out of the bank: Chunk of Boar Meat x1.")
+check(Said("Took out of the bank: Chunk of Boar Meat x1."), "and says what it took")
+check(BagMate_ShowsRecipes() == true, "AuctionMate is told this window shows the recipes")
+
 -- Bank slots.
 H.ShowTab("slots")
 check(Row("2.  Small Bag") and Row("3.  Empty") and Row("4.  Not bought") and Row("5.  Not bought"), "every slot and what is in it")

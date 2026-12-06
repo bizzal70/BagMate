@@ -7,6 +7,7 @@ A clean bank window and clean bags for World of Warcraft: Forever, in place of t
 - **Bank:** the bank and your bags side by side; move all, one stack or an amount in a press. Find searches both.
 - **Deposit:** put your materials in the bank all at once.
 - **Tidy up:** with JunkMate installed, its plan for the bank, run from here.
+- **Recipes:** with AuctionMate installed, the recipes you looked at lately whose reagents are in your bank. Choose one and press Take for one craft (Y on a controller).
 - **Bank slots:** buy slots and change the bags in them.
 - **Your characters:** what each one keeps in their bank.
 - **The bags:** one window in the same look, grouped by kind. It is still the game's own bag window underneath, so using, selling and the controller work as ever (needs the game's Combined Bags).
