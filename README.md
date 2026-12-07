@@ -10,7 +10,7 @@ A clean bank window and clean bags for World of Warcraft: Forever, in place of t
 - **Recipes:** with AuctionMate installed, the recipes you looked at lately whose reagents are in your bank. Choose one and press Take for one craft (Y on a controller).
 - **Bank slots:** buy slots and change the bags in them.
 - **Your characters:** what each one keeps in their bank.
-- **The bags:** one window in the same look, grouped by kind. It is still the game's own bag window underneath, so using, selling and the controller work as ever (needs the game's Combined Bags).
+- **The bags:** one window in the same look, grouped by kind. It is still the game's own bag window underneath, so using, selling and the controller work as ever (needs the game's Combined Bags). Gear your [SecondOpinion](https://www.curseforge.com/wow/addons/secondopinion) plan wants is grouped first, under "For your plan", so an upgrade you looted or got from a quest is easy to spot.
 - **Straight to the bank,** past the banker's chat. Hold Shift to see it; a banker with a quest shows it as always.
 
 ## Settings
@@ -39,7 +39,7 @@ Other small addons for World of Warcraft: Forever, all free:
 
 - **[Bizzal's Forever Toolkit](https://www.curseforge.com/wow/addons/bizzals-forever-toolkit)** installs all of these at once with the CurseForge app, and shows in one window which you have, what each adds to the others, and when one needs updating.
 - **[MailMate Forever](https://www.curseforge.com/wow/addons/mailmate-forever)** gives you a clean mail window: take everything in a press, and send to your own characters in a press.
-- **[AuctionMate](https://www.curseforge.com/wow/addons/auctionmate)** gives you a clean auction house window: what to price things at, shopping lists, and which of your auctions are undercut.
+- **[AuctionMate](https://www.curseforge.com/wow/addons/auctionmate)** gives you a clean auction house window: what to price things at, shopping lists, and which of your auctions are undercut. With SecondOpinion, its Upgrades tab shows the gear for sale that your AI picked.
 - **[JunkMate](https://www.curseforge.com/wow/addons/junkmate)** sells junk and repairs at vendors, makes room for loot when your bags are full, and shows vendor, auction and disenchant prices on tooltips.
 - **[GatherLog](https://www.curseforge.com/wow/addons/gatherlog)** remembers ore, herbs, fishing pools, skinning spots, chests and rares across all your characters, and guides you back to the best spots.
 - **[AltGlance](https://www.curseforge.com/wow/addons/altglance)** shows all your characters at a glance: level, gold, rested and where you left them.
@@ -52,7 +52,7 @@ Other small addons for World of Warcraft: Forever, all free:
 - **[ZoomPad](https://www.curseforge.com/wow/addons/zoompad)** puts big + and - buttons on screen that zoom the camera, made for handheld touchscreens.
 - **[FDR - Flight Data Recorder](https://www.curseforge.com/wow/addons/fdr-flight-data-recorder)** times every flight-master flight and counts your next one down to landing.
 - **[TalentMate](https://www.curseforge.com/wow/addons/talentmate)** picks a leveling talent build for your class and the tree you want, from Forever community guides, and says which talent to take with each new point, and why.
-- **[SecondOpinion](https://www.curseforge.com/wow/addons/secondopinion)** records your fights, shows what to fix first with the evidence, and writes a report your own AI (Claude, ChatGPT, any chat) can coach you from.
+- **[SecondOpinion](https://www.curseforge.com/wow/addons/secondopinion)** records your fights, shows what to fix first with the evidence, and writes a report your own AI (Claude, ChatGPT, any chat) can coach you from. Its plan picks your gear: grouped first in your bags, and first at the auction house with AuctionMate.
 - **[CooldownMate](https://www.curseforge.com/wow/addons/cooldownmate)** shows only your abilities on cooldown, in one bar you can drag anywhere, with a countdown. It works with macros and in fights.
 
 ## Licence
