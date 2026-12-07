@@ -17,7 +17,16 @@ local placed, placedItems, size = nil, nil, nil
 local kept   -- the last grouping, to keep in a fight (see KeepBags)
 local on = false
 
+-- Gear that meets a gear goal of your SecondOpinion plan (0.10.0+): first,
+-- so an upgrade you picked up is plain to see. SecondOpinion decides.
+local function ForPlan(item)
+    if type(SecondOpinion_PlanMatch) ~= "function" or type(item.link) ~= "string" then return false end
+    local ok, lines = pcall(SecondOpinion_PlanMatch, item.link)
+    return ok and type(lines) == "table" and #lines > 0
+end
+
 local GROUPS = {
+    { "For your plan", ForPlan },
     { "Quest", function(item) return item.quest or item.questNeed end },
     { "Gear", function(item) return (item.classID == 2 or item.classID == 4) and (item.quality or 1) > 0 end },
     { "Consumables", function(item) return item.classID == 0 and not ns.KindOf(item) end },

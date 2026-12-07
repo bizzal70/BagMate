@@ -1,5 +1,9 @@
 # BagMate
 
+## 1.2.0
+
+- **Gear for your plan gets its own group.** With SecondOpinion 0.10.0 or later, gear in your bags that meets a gear goal of your SecondOpinion plan (the right slot and item level, better for your talent path, wearable now) is grouped first in the bags, under "For your plan", so an upgrade you looted or got from a quest is easy to spot. Its tooltip says why.
+
 ## 1.1.0
 
 - **Recipes tab.** With AuctionMate installed, the recipes you looked at lately (and the ones you asked for at the crafting window) whose reagents are in your bank, right in the bank window. Choose one to see what it takes and what the bank has, then press **Take for one craft** (Y on a controller, or press the recipe again). AuctionMate's separate list beside the bank stays away while this window is up, so the controller stays here.

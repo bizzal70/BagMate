@@ -129,8 +129,15 @@ do
     for slot = 1, 16 do game.Items[slot] = Slot(0, slot) end
     local folded = Slot(1, 1); folded.point = nil; game.Items[17] = folded
     ContainerFrameCombinedBags = game
+    local planLink
+    function SecondOpinion_PlanMatch(link)
+        planLink = planLink or link
+        if link == planLink then return { "Meets your SecondOpinion plan: Legs item level 18+ (you wear 13); this is 19." } end
+    end
     H.ApplyBags()
     H.KeepBags()
+    check(Said("For your plan"), "gear that meets your SecondOpinion plan gets a group of its own")
+    SecondOpinion_PlanMatch = nil
     local there, spread = {}, true
     for slot = 1, 16 do
         local p = game.Items[slot].point
