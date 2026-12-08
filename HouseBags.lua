@@ -41,6 +41,72 @@ local NAMES = { [OTHER] = "Other", [KEYS] = "Keys", [FREE] = "Free", [WORN] = "Y
 for index, group in ipairs(GROUPS) do NAMES[index] = group[1] end
 
 local function Game() return ContainerFrameCombinedBags end
+
+---------------------------------------------------------------------------
+-- What the coloured borders mean: a key at the bottom of the window (only
+-- the colours your bags show now) and a line in an item's tooltip.
+-- The game draws the quality and quest borders; JunkMate (0.47.6+) the
+-- tidy's 2-pixel borders, and says which through JunkMate_TidyBorder.
+---------------------------------------------------------------------------
+
+local QUALITY_KEY = {
+    [0] = { "Junk", "poor quality: only worth a vendor's coins" },
+    [1] = { "Common" }, [2] = { "Uncommon" }, [3] = { "Rare" }, [4] = { "Epic" },
+}
+local QUEST_COLOR = { 1, 0.82, 0 }
+local KEY_ORDER = { "quest", "q0", "q1", "q2", "q3", "q4", "bank", "alt", "auction", "disenchant", "vendor" }
+
+-- The borders on one bag slot: a list of { key, r, g, b, name, why }.
+function H.BordersFor(bag, slot)
+    local list = {}
+    if not (C_Container and bag and slot) then return list end
+    local okQuest, quest = pcall(C_Container.GetContainerItemQuestInfo, bag, slot)
+    if okQuest and type(quest) == "table" and (quest.isQuestItem or quest.questID) then
+        list[#list + 1] = { "quest", QUEST_COLOR[1], QUEST_COLOR[2], QUEST_COLOR[3], "Quest",
+            quest.questID and not quest.isActive and "it starts a quest" or "a quest item" }
+    end
+    local okInfo, info = pcall(C_Container.GetContainerItemInfo, bag, slot)
+    local quality = okInfo and type(info) == "table" and info.quality
+    if type(quality) == "number" and QUALITY_KEY[quality] then
+        local r, g, b = H.QualityColor(quality)
+        list[#list + 1] = { "q" .. quality, r, g, b, QUALITY_KEY[quality][1], QUALITY_KEY[quality][2] }
+    end
+    if type(JunkMate_TidyBorder) == "function" then
+        local ok, key, r, g, b, name, why = pcall(JunkMate_TidyBorder, bag, slot)
+        if ok and key and r then list[#list + 1] = { key, r, g, b, name, why, junkMate = true } end
+    end
+    return list
+end
+
+local function Swatch(r, g, b)
+    return ("|TInterface\\Buttons\\WHITE8X8:9:9:0:0:8:8:0:8:0:8:%d:%d:%d|t"):format(r * 255, g * 255, b * 255)
+end
+
+-- The key's text for the slots placed now: one entry per colour shown.
+function H.BorderKeyText(slots)
+    local seen = {}
+    for _, spot in ipairs(slots or {}) do
+        local button = spot[1]
+        if button and button.bagID ~= nil and button.GetID then
+            for _, border in ipairs(H.BordersFor(button.bagID, button:GetID())) do
+                if not seen[border[1]] then seen[border[1]] = border end
+            end
+        end
+    end
+    local parts, junkMate = {}, false
+    for _, key in ipairs(KEY_ORDER) do
+        local border = seen[key]
+        if border then
+            if border.junkMate and not junkMate then
+                junkMate = true
+                parts[#parts + 1] = "|cff999999JunkMate:|r"
+            end
+            parts[#parts + 1] = Swatch(border[2], border[3], border[4]) .. " " .. border[5]
+        end
+    end
+    if #parts == 0 then return "" end
+    return "|cffbbbbbbBorders:|r  " .. table.concat(parts, "   ")
+end
 function H.BagsOn() return ns.Active() and ns.db.bags ~= false and Game() ~= nil end
 
 -- Where each group goes: side by side while there is room, in `columns`.
@@ -126,7 +192,8 @@ local function Plan(game)
     local top, low = money and tonumber((money:GetTop())), tonumber((game:GetBottom()))
     if top and low and top - low > 10 and top - low < 120 then bottom = top - low + 6 end
     placed, placedItems = {}, game.Items
-    size = { columns * STEP - (STEP - SLOT) + 2 * SIDE, TOP + height + bottom }
+    local KEY_ROOM = 30
+    size = { columns * STEP - (STEP - SLOT) + 2 * SIDE, TOP + height + KEY_ROOM + bottom }
     for index, group in ipairs(groups) do
         local spot = spots[index]
         for number, entry in ipairs(group.buttons) do
@@ -143,6 +210,14 @@ local function Plan(game)
         head:Show()
     end
     for index = #groups + 1, #heads do heads[index]:Hide() end
+    if not dress.key then
+        dress.key = H.Text(dress.over, "GameFontHighlightSmall")
+        dress.key:SetWordWrap(true)
+    end
+    dress.key:ClearAllPoints()
+    dress.key:SetPoint("TOPLEFT", SIDE + 1, -(TOP + height + 4))
+    dress.key:SetWidth(size[1] - 2 * SIDE - 2)
+    H.RefreshBorderKey()
     local keys, count = {}, 0
     for _, spot in ipairs(placed) do keys[spot[1]] = Key(spot[1]) end
     for _, button in ipairs(game.Items) do if Hold(button) then count = count + 1 end end
@@ -221,8 +296,17 @@ local function FullSize(game)
     game:SetPoint(point, to, on, (x or 0) * scale, (y or 0) * scale)
 end
 
+-- The key again (JunkMate works its borders out a moment after the bags
+-- open, and again as they change).
+function H.RefreshBorderKey()
+    if not (dress and dress.key and placed) then return end
+    local ok, text = pcall(H.BorderKeyText, placed)
+    dress.key:SetText(ok and text or "")
+end
+
 local function RefreshFree()
     if not title then return end
+    H.RefreshBorderKey()
     local used, all = ns.Room("bags")
     title:SetText("Bags")
     free:SetText(("%d free"):format(all - used))
@@ -286,6 +370,7 @@ function H.KeepBags()
             RefreshFree()
             Put(game)
             H.PadBags(game)
+            if C_Timer and C_Timer.After then C_Timer.After(0.8, function() ns.Try("BorderKey", H.RefreshBorderKey) end) end
         end
     elseif Moved(game) then
         Put(game)
@@ -308,6 +393,26 @@ function H.ApplyBags()
         if Game():IsShown() and CloseBackpack then pcall(CloseBackpack) end
     end
 end
+
+-- A line in a bag item's tooltip saying what its coloured border means.
+local function TooltipLine(tooltip)
+    if tooltip ~= GameTooltip or not (on and kept) then return end
+    local owner = tooltip.GetOwner and tooltip:GetOwner()
+    if not (owner and kept.keys[owner]) then return end
+    for _, border in ipairs(H.BordersFor(owner.bagID, owner:GetID())) do
+        if border[6] then
+            local who = border.junkMate and "JunkMate border" or "Border"
+            tooltip:AddLine(("%s %s: %s"):format(Swatch(border[2], border[3], border[4]), who, border[6]), border[2], border[3], border[4], true)
+        end
+    end
+end
+if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
+    pcall(TooltipDataProcessor.AddTooltipPostCall, Enum.TooltipDataType.Item, function(tooltip)
+        local ok, problem = pcall(TooltipLine, tooltip)
+        if not ok and ns.LogError then pcall(ns.LogError, "tooltip", problem, "") end
+    end)
+end
+H.BorderTooltipLine = TooltipLine
 
 local events = CreateFrame("Frame")
 for _, event in ipairs({ "PLAYER_LOGIN", "BAG_UPDATE_DELAYED" }) do pcall(events.RegisterEvent, events, event) end

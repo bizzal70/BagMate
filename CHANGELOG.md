@@ -1,5 +1,10 @@
 # BagMate
 
+## 1.3.0
+
+- **What the coloured borders mean.** A key at the bottom of the bags shows each border colour in your bags right now: the game's (Quest, Junk, Common, Uncommon, Rare, Epic) and JunkMate's tidy borders (Bank, Mail to alt, Auction, Disenchant, Vendor).
+- **Item tooltips say it too:** an item with a quest border or a JunkMate border gets a line saying what it means, for example "JunkMate border: put it in the bank: your professions use it". JunkMate's part needs JunkMate 0.47.6.
+
 ## 1.2.0
 
 - **Gear for your plan gets its own group.** With SecondOpinion 0.10.0 or later, gear in your bags that meets a gear goal of your SecondOpinion plan (the right slot and item level, better for your talent path, wearable now) is grouped first in the bags, under "For your plan", so an upgrade you looted or got from a quest is easy to spot. Its tooltip says why.

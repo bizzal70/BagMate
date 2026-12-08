@@ -531,3 +531,28 @@ do
     check(not H.PointerLeftOver() and not put, "while a game window is open the pointer is left alone")
     GamepadMode, SmartNavigation = nil, nil
 end
+
+-- 1.3.0: what the coloured borders mean.
+do
+    local H = ns.H
+    local saved = C_Container
+    C_Container = setmetatable({
+        GetContainerItemQuestInfo = function(bag, slot) if slot == 1 then return { isQuestItem = true } end return {} end,
+        GetContainerItemInfo = function(bag, slot) return { quality = slot == 3 and 0 or 1 } end,
+    }, { __index = saved })
+    JunkMate_TidyBorder = function(bag, slot)
+        if slot == 2 then return "bank", 0.35, 0.9, 0.45, "Bank", "put it in the bank: your professions use it" end
+    end
+    local quest = H.BordersFor(0, 1)
+    check(quest[1][1] == "quest" and quest[1][6] == "a quest item", "a quest item's border is named")
+    local bank = H.BordersFor(0, 2)
+    check(bank[#bank][1] == "bank" and bank[#bank].junkMate, "JunkMate's border is asked for and named")
+    local function Slot(n) return { { bagID = 0, GetID = function() return n end } } end
+    local text = H.BorderKeyText({ Slot(1), Slot(2), Slot(3) })
+    check(text:find("Quest", 1, true) and text:find("Common", 1, true) and text:find("Junk", 1, true)
+        and text:find("JunkMate:", 1, true) and text:find("Bank", 1, true) and not text:find("Epic", 1, true),
+        "the key shows only the colours in the bags: " .. text)
+    check(text:find("Quest", 1, true) < text:find("JunkMate:", 1, true), "the game's borders first, then JunkMate's")
+    check(H.BorderKeyText({}) == "", "with nothing to say, no key")
+    C_Container, JunkMate_TidyBorder = saved, nil
+end
