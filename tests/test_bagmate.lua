@@ -203,6 +203,25 @@ Chat()
 RunAfters()
 check(Seen() and picked == 3, "if the bank never opens, the chat comes back")
 ChatGone()
+-- 1.3.3: no check running all session; the chat window opening is watched.
+do
+    local gossipFrames, polling = 0, false
+    for _, f in ipairs(Frames()) do
+        -- HouseGossip.lua's frame (PadWatch.lua listens to these and more).
+        if f.__events.GOSSIP_SHOW and f.__events.GOSSIP_CLOSED and not f.__events.MERCHANT_SHOW then
+            gossipFrames = gossipFrames + 1
+            if f.__scripts.OnUpdate then polling = true end
+        end
+    end
+    check(gossipFrames == 1 and not polling, "the banker's chat isn't checked on every frame any more")
+    check(not Seen(), "between chats the chat window is see-through")
+    GossipFrame:Show()          -- up without GOSSIP_SHOW (another way in)
+    GossipFrame.__scripts.OnShow(GossipFrame)
+    RunAfters()
+    check(Seen(), "a chat that comes up another way is shown as it opens")
+    ChatGone()
+    check(not Seen(), "and the window is see-through again after")
+end
 check(#ns.Characters() == 1, "only characters on this realm and faction")
 BANK_IS_OPEN = true
 BankFrame:Show()
@@ -604,4 +623,28 @@ do
     copy:Hide(); copy.__scripts.OnHide(copy)
     check(#ns.ErrorText() == before, "and opening it noted no error")
     SetOverrideBindingClick, ClearOverrideBindings = nil, nil
+end
+
+-- 1.3.3: the slash help and replies say what off turns off and what window
+-- switches.
+do
+    local function Last() return PRINTED[#PRINTED] or "" end
+    local from = #PRINTED
+    SlashCmdList.BAGMATE("help")
+    local help = table.concat(PRINTED, "\n", from + 1, #PRINTED)
+    check(help:find("/bagmate off - all of BagMate off", 1, true) and help:find("/bagmate on brings it back", 1, true),
+        "the help says off is all of BagMate, and on brings it back")
+    check(help:find("/bagmate window - only the bank window", 1, true), "and that window is only the bank window")
+    local enabled, house = ns.db.enabled, ns.db.house
+    SlashCmdList.BAGMATE("off")
+    check(not ns.db.enabled and Last():find("all of BagMate is off", 1, true) and Last():find("banker's chat", 1, true),
+        "/bagmate off says everything is off: " .. Last())
+    SlashCmdList.BAGMATE("window")
+    check(Last():find("BagMate is off, though: /bagmate on", 1, true), "window while off says BagMate is off: " .. Last())
+    SlashCmdList.BAGMATE("on")
+    check(ns.db.enabled and Last():find("Its bank window is off: /bagmate window turns it on", 1, true),
+        "/bagmate on says the bank window is still off when it is: " .. Last())
+    SlashCmdList.BAGMATE("window")
+    check(ns.db.house ~= false and Last():find("BagMate's bank window opens at the bank", 1, true), "window switches it back: " .. Last())
+    ns.db.enabled, ns.db.house = enabled, house
 end

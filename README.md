@@ -20,8 +20,8 @@ Esc > Options > AddOns > BagMate, or type:
 | Command | What it does |
 | --- | --- |
 | `/bagmate` | Open the settings |
-| `/bagmate on`, `/bagmate off` | BagMate's window, or the game's |
-| `/bagmate window` | The same, kept for next time |
+| `/bagmate off`, `/bagmate on` | All of BagMate off (the game's own bank window and bags, and the banker's chat), or back on |
+| `/bagmate window` | Only the bank window: BagMate's or the game's, switching each time |
 | `/bagmate debug` | Version and key facts, for a [bug report](https://github.com/bizzal70/BagMate/issues) |
 | `/bagmate errors` | Any errors noted, ready to copy into a bug report |
 

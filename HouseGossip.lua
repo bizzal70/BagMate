@@ -113,10 +113,27 @@ function BagMate_BankerChat()
     return ok and dealt or false
 end
 
+-- Never left invisible: a chat that comes up and isn't a banker's is shown,
+-- however it came up (not only through GOSSIP_SHOW). This used to be a
+-- check three times a second for the whole session; now it runs only as
+-- the chat window opens, a frame later, once GOSSIP_SHOW has had its say.
+local watching = false
+local function Watch()
+    if watching or not (GossipFrame and GossipFrame.HookScript) then return end
+    watching = true
+    GossipFrame:HookScript("OnShow", function()
+        C_Timer.After(0, function()
+            if dark and not hidden and GossipFrame:IsShown() then Show() end
+        end)
+    end)
+end
+
 local events = CreateFrame("Frame")
 for _, event in ipairs({ "PLAYER_LOGIN", "GOSSIP_SHOW", "GOSSIP_CLOSED", "BANKFRAME_CLOSED" }) do pcall(events.RegisterEvent, events, event) end
 events:SetScript("OnEvent", function(_, event)
     if not ns.db then return end
+    -- The game's chat window exists by login; looked for again in case not.
+    Watch()
     if event == "PLAYER_LOGIN" then Dark(); return end
     if event == "GOSSIP_SHOW" then
         local ok, dealt = pcall(H.BankerChat)
@@ -129,13 +146,4 @@ events:SetScript("OnEvent", function(_, event)
         if hidden then hidden = false; GossipFrame:SetScale(savedScale or 1) end
         Dark()
     end)
-end)
--- Never left invisible: a chat that is up and not a banker's is shown, however
--- it came up.
-local since = 0
-events:SetScript("OnUpdate", function(_, elapsed)
-    since = since + elapsed
-    if since < 0.3 then return end
-    since = 0
-    if dark and not hidden and GossipFrame and GossipFrame:IsShown() then Show() end
 end)

@@ -1,5 +1,10 @@
 # BagMate
 
+## 1.3.3
+
+- **Clearer `/bagmate` help and replies:** `/bagmate off` now says it turns off all of BagMate (the game's own bank window and bags, and the banker's chat as usual), and `/bagmate window` says it switches only the bank window. `/bagmate on` and `off` also switch the bags window straight away.
+- **Lighter in the background:** the check that the banker's chat is never left invisible no longer runs three times a second all session; it runs only as a chat window opens.
+
 ## 1.3.2
 
 - **The controller's B closes the error-copy window** (`/bagmate errors copy`), like Escape and its X. B goes back to its usual job once the window is closed, and at once when a fight starts.

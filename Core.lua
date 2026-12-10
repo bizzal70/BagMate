@@ -190,13 +190,23 @@ SlashCmdList.BAGMATE = function(message)
     if command == "" or command == "options" then
         ns.OpenOptions()
     elseif command == "on" or command == "off" then
+        -- On and off are all of BagMate (its bank window, its bags window and
+        -- the banker skip); "window" is only the bank window. Each says so.
         ns.db.enabled = command == "on"
-        ns.Print(ns.db.enabled and "On: its window opens at the bank." or "Off: the game's bank window opens, until /bagmate on.")
-        if ns.bankOpen then ns.H.UseGame(not ns.db.enabled) end
+        if ns.db.enabled then
+            ns.Print("On: BagMate is back, with your settings as they were (/bagmate for them)."
+                .. (ns.db.house == false and " Its bank window is off: /bagmate window turns it on." or ""))
+        else
+            ns.Print("Off: all of BagMate is off. The game's own bank window and bags, and the banker's chat as usual, until /bagmate on.")
+        end
+        if ns.bankOpen then ns.H.UseGame(not (ns.db.enabled and ns.db.house ~= false)) end
+        if ns.H.ApplyBags then ns.Try("ApplyBags", ns.H.ApplyBags) end
     elseif command == "window" then
         ns.db.house = ns.db.house == false
-        ns.Print(ns.db.house and "BagMate's own bank window is on." or "The game's bank window is back.")
-        if ns.bankOpen then ns.H.UseGame(not ns.db.house) end
+        ns.Print((ns.db.house and "BagMate's bank window opens at the bank, in place of the game's."
+                or "The game's own bank window opens at the bank. BagMate's bags window stays as it is.")
+            .. (ns.db.enabled and "" or " BagMate is off, though: /bagmate on."))
+        if ns.bankOpen then ns.H.UseGame(not (ns.db.enabled and ns.db.house ~= false)) end
     elseif command == "debug" then
         local version = C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(addonName, "Version") or "?"
         ns.Print(("version %s; %s; AltGlance %s; JunkMate %s; other bank addon %s; characters on this side %d."):format(tostring(version),
@@ -208,8 +218,8 @@ SlashCmdList.BAGMATE = function(message)
         end
     else
         ns.Print("/bagmate - settings")
-        ns.Print("/bagmate on, off - BagMate's window, or the game's")
-        ns.Print("/bagmate window - the same, kept for next time")
+        ns.Print("/bagmate off - all of BagMate off: the game's own bank window and bags, and the banker's chat (/bagmate on brings it back)")
+        ns.Print("/bagmate window - only the bank window: BagMate's or the game's, switching each time")
         ns.Print("/bagmate debug - version and key facts, for a bug report at " .. ns.ISSUES)
     end
 end
