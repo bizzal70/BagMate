@@ -11,7 +11,7 @@ A clean bank window and clean bags for World of Warcraft: Forever, in place of t
 - **Bank slots:** buy slots and change the bags in them.
 - **Your characters:** what each one keeps in their bank.
 - **The bags:** one window in the same look, grouped by kind. It is still the game's own bag window underneath, so using, selling and the controller work as ever (needs the game's Combined Bags). Gear your [SecondOpinion](https://www.curseforge.com/wow/addons/secondopinion) plan wants is grouped first, under "For your plan", so an upgrade you looted or got from a quest is easy to spot.
-- **Straight to the bank,** past the banker's chat. Hold Shift to see it; a banker with a quest shows it as always.
+- **Straight to the bank,** past the banker's chat. Hold Shift to see it; a banker with a quest shows it as always. JunkMate has the same setting; with both installed, BagMate's tick decides (JunkMate 0.47.7+).
 
 ## Settings
 

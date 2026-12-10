@@ -798,7 +798,7 @@ local function Create()
     H.sizeButton = sizeButton
     sizeButton:SetScript("OnEnter", function(self) H.Tip(self, function(tip)
         tip:SetText("How big rows and buttons are")
-        tip:AddLine("Auto is large with a controller and small with a keyboard and mouse. Pick large for a touchscreen.", 0.8, 0.8, 0.8, true)
+        tip:AddLine("Auto is medium with a controller and small with a keyboard and mouse. Pick large for a touchscreen.", 0.8, 0.8, 0.8, true)
     end) end)
     sizeButton:SetScript("OnLeave", function() GameTooltip:Hide() end)
 

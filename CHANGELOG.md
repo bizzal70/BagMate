@@ -1,5 +1,11 @@
 # BagMate
 
+## 1.3.1
+
+- **One "skip the banker's chat" setting:** with JunkMate 0.47.7 or later, BagMate's tick decides for both, so unticking it now really shows the banker's chat. It still works with BagMate's own window off.
+- **The "BagMate on" and "own bank window" ticks in Options work at once** with the bank open, like `/bagmate on`, `off` and `window`, not only at the next visit.
+- The Size button's tooltip now says auto is medium (not large) with a controller.
+
 ## 1.3.0
 
 - **What the coloured borders mean.** A key at the bottom of the bags shows each border colour in your bags right now: the game's (Quest, Junk, Common, Uncommon, Rare, Epic) and JunkMate's tidy borders (Bank, Mail to alt, Auction, Disenchant, Vendor).

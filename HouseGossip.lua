@@ -97,6 +97,14 @@ function H.BankerChat()
     return true
 end
 
+-- For JunkMate (0.47.7+), which had the same setting: while BagMate is
+-- loaded, this tick is the one that counts, so the two can't undo each
+-- other. JunkMate follows it, and does the skip itself when BagMate's own
+-- window is off.
+function BagMate_SkipBanker()
+    return ns.db ~= nil and ns.db.skipBanker ~= false
+end
+
 -- For JunkMate, which has the same skip: which of the two hears of the chat
 -- first is the game's choice, and whichever it is, this one deals with it.
 function BagMate_BankerChat()

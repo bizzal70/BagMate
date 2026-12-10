@@ -194,8 +194,10 @@ ChatGone()
 ns.db.skipBanker = false
 Chat()
 check(Seen() and picked == 2, "the setting keeps the chat")
+check(BagMate_SkipBanker() == false, "and JunkMate is told BagMate's choice: keep the chat")
 NOW = NOW + 1
 ns.db.skipBanker = true
+check(BagMate_SkipBanker() == true, "or skip it")
 ChatGone()
 Chat()
 RunAfters()
@@ -394,6 +396,28 @@ H.UseGame(true)
 check(not BagMateHouse:IsShown(), "the game's window is one press away")
 H.UseGame(false)
 check(BagMateHouse:IsShown(), "and so is the way back")
+-- The Options ticks switch windows now, with the bank open, as the slash
+-- commands do.
+do
+    local optionRows = ns.OptionRows()
+    optionRows[1].__scripts.OnClick(optionRows[1])
+    check(not ns.db.enabled and not BagMateHouse:IsShown(), "unticking BagMate on in Options shows the game's window at once")
+    optionRows[1].__scripts.OnClick(optionRows[1])
+    check(ns.db.enabled and BagMateHouse:IsShown(), "and ticking it brings BagMate's back")
+    optionRows[2].__scripts.OnClick(optionRows[2])
+    check(ns.db.house == false and not BagMateHouse:IsShown(), "the own-window tick does the same")
+    optionRows[2].__scripts.OnClick(optionRows[2])
+    check(ns.db.house ~= false and BagMateHouse:IsShown(), "both ways")
+end
+-- The Size button's tooltip says what auto really is.
+do
+    local lines = {}
+    local realTip = H.Tip
+    H.Tip = function(_, fill) fill({ SetText = function() end, AddLine = function(_, text) lines[#lines + 1] = text end }) end
+    H.sizeButton.__scripts.OnEnter(H.sizeButton)
+    H.Tip = realTip
+    check(lines[1] and lines[1]:find("Auto is medium with a controller", 1, true), "the Size tooltip says auto is medium with a controller: " .. tostring(lines[1]))
+end
 check(H.View("deposit").go and H.View("deposit").go.glyph and H.View("tidy").go.glyph, "the green buttons carry the controller's Y")
 check(H.glyphFrom ~= nil, "and the Y is drawn one way or the other: " .. tostring(H.glyphFrom))
 -- Y while the game's controller menus hold it: bound back to the green button.

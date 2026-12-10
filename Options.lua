@@ -65,12 +65,19 @@ note:SetPoint("TOPLEFT", text, "BOTTOMLEFT", 0, -8)
 note:SetWidth(520)
 note:SetJustifyH("LEFT")
 
+-- With the bank open, these two switch windows now, as /bagmate on, off
+-- and window do, not only at the next visit.
+local function ApplyNow()
+    if ns.bankOpen and ns.H and ns.H.UseGame then
+        ns.H.UseGame(not (ns.db.enabled and ns.db.house ~= false))
+    end
+end
 Row(panel, -110, function() return "BagMate on" end,
     function() return ns.db.enabled end,
-    function() ns.db.enabled = not ns.db.enabled end)
+    function() ns.db.enabled = not ns.db.enabled; ApplyNow() end)
 Row(panel, -140, function() return "BagMate's own bank window, in place of the game's" end,
     function() return ns.db.house ~= false end,
-    function() ns.db.house = ns.db.house == false end)
+    function() ns.db.house = ns.db.house == false; ApplyNow() end)
 Row(panel, -170, function() return "Close the bags when that window opens (it lists what is in them)" end,
     function() return ns.db.hideBags ~= false end,
     function() ns.db.hideBags = ns.db.hideBags == false end)
