@@ -648,3 +648,11 @@ do
     check(ns.db.house ~= false and Last():find("BagMate's bank window opens at the bank", 1, true), "window switches it back: " .. Last())
     ns.db.enabled, ns.db.house = enabled, house
 end
+
+-- ns.Print takes anything (a number, nil), in the suite's chat colour.
+do
+    local ok = pcall(ns.Print, nil)
+    check(ok and PRINTED[#PRINTED] == "|cffd9a066BagMate|r: nil", "ns.Print(nil) prints instead of erroring")
+    ok = pcall(ns.Print, 5)
+    check(ok and PRINTED[#PRINTED] == "|cffd9a066BagMate|r: 5", "ns.Print(5) prints the number")
+end

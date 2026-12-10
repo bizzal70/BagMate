@@ -1,5 +1,14 @@
 # BagMate
 
+## 1.3.4
+
+- Chat lines now start with the suite's gold-brown name colour, the same as the rest of Bizzal's Forever addons.
+- The Options window's ticks and outlines use the suite's gold-brown, like the other addons' Options.
+- **B closes the loot window while BagMate's windows are open.** It's borrowed again once looting ends.
+- Under the hood: a chat line given a number or nothing no longer causes a Lua error.
+- Under the hood: README's "More from this author" list refreshed (handhelds like the Legion Go, current descriptions).
+- Under the hood: when something inside the addon goes wrong, the error log keeps every answer the code was giving back (a function returning a gap, like 1, nil, 3, lost the 3).
+
 ## 1.3.3
 
 - **Clearer `/bagmate` help and replies:** `/bagmate off` now says it turns off all of BagMate (the game's own bank window and bags, and the banker's chat as usual), and `/bagmate window` says it switches only the bank window. `/bagmate on` and `off` also switch the bags window straight away.

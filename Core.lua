@@ -18,7 +18,7 @@ local DEFAULTS = {
 ns.ISSUES = "github.com/bizzal70/BagMate/issues"
 
 function ns.Print(message)
-    print("|cffffcc66BagMate|r: " .. message)
+    print("|cffd9a066BagMate|r: " .. tostring(message))
 end
 
 local function Usable(value)
@@ -122,12 +122,14 @@ end
 -- fight starts B is handed back at once, and borrowed again after it.
 -- (The bank window has its own B, in House.lua.)
 local padWindows = {}
-local inFight = false
+local inFight, lootOpen = false, false
 local function PadApply(window)
     if not (SetOverrideBindingClick and ClearOverrideBindings) then return end
     if InCombatLockdown and InCombatLockdown() then return end
     ClearOverrideBindings(window)
-    if window:IsShown() and not inFight then
+    -- While the loot window is open B is the loot window's (closing it), as
+    -- in AltGlance and GatherLog; it is borrowed again once looting ends.
+    if window:IsShown() and not inFight and not lootOpen then
         SetOverrideBindingClick(window, true, "PAD2", window.padCloseName)
     end
 end
@@ -141,6 +143,9 @@ padFrame:SetScript("OnEvent", function(_, event)
         for _, window in ipairs(padWindows) do
             if ClearOverrideBindings then pcall(ClearOverrideBindings, window) end
         end
+    elseif event == "LOOT_OPENED" or event == "LOOT_CLOSED" then
+        lootOpen = event == "LOOT_OPENED"
+        for _, window in ipairs(padWindows) do ns.Try("PadApply", PadApply, window) end
     else
         inFight = false
         for _, window in ipairs(padWindows) do ns.Try("PadApply", PadApply, window) end
@@ -148,6 +153,8 @@ padFrame:SetScript("OnEvent", function(_, event)
 end)
 pcall(padFrame.RegisterEvent, padFrame, "PLAYER_REGEN_DISABLED")
 pcall(padFrame.RegisterEvent, padFrame, "PLAYER_REGEN_ENABLED")
+pcall(padFrame.RegisterEvent, padFrame, "LOOT_OPENED")
+pcall(padFrame.RegisterEvent, padFrame, "LOOT_CLOSED")
 
 -- window: the frame; name: its global name.
 function ns.CloseWithPadB(window, name)
