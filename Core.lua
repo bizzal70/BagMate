@@ -115,6 +115,54 @@ function ns.Active()
     return ns.db ~= nil and ns.db.enabled and not ns.OtherBankAddon()
 end
 
+-- The controller's B button (PAD2) closes a small window of BagMate's (the
+-- error-copy window, which the shared ErrorLog.lua hands here), as Escape
+-- and its X do: while the window is shown, B presses an invisible button
+-- that hides it, and gets its usual job back once the window hides. When a
+-- fight starts B is handed back at once, and borrowed again after it.
+-- (The bank window has its own B, in House.lua.)
+local padWindows = {}
+local inFight = false
+local function PadApply(window)
+    if not (SetOverrideBindingClick and ClearOverrideBindings) then return end
+    if InCombatLockdown and InCombatLockdown() then return end
+    ClearOverrideBindings(window)
+    if window:IsShown() and not inFight then
+        SetOverrideBindingClick(window, true, "PAD2", window.padCloseName)
+    end
+end
+
+local padFrame = CreateFrame("Frame")
+padFrame:SetScript("OnEvent", function(_, event)
+    if event == "PLAYER_REGEN_DISABLED" then
+        -- The last moment the game allows a change: B goes back now, even
+        -- with a window still open.
+        inFight = true
+        for _, window in ipairs(padWindows) do
+            if ClearOverrideBindings then pcall(ClearOverrideBindings, window) end
+        end
+    else
+        inFight = false
+        for _, window in ipairs(padWindows) do ns.Try("PadApply", PadApply, window) end
+    end
+end)
+pcall(padFrame.RegisterEvent, padFrame, "PLAYER_REGEN_DISABLED")
+pcall(padFrame.RegisterEvent, padFrame, "PLAYER_REGEN_ENABLED")
+
+-- window: the frame; name: its global name.
+function ns.CloseWithPadB(window, name)
+    if not window or type(name) ~= "string" or window.padCloseName then return end
+    -- Never placed on screen, and not clickable with the mouse.
+    window.padCloseName = name .. "PadClose"
+    local close = CreateFrame("Button", window.padCloseName, UIParent)
+    close:EnableMouse(false)
+    close:SetScript("OnClick", function() window:Hide() end)
+    window.padClose = close
+    padWindows[#padWindows + 1] = window
+    window:HookScript("OnShow", function(self) ns.Try("PadApply", PadApply, self) end)
+    window:HookScript("OnHide", function(self) ns.Try("PadApply", PadApply, self) end)
+end
+
 local events = CreateFrame("Frame")
 events:RegisterEvent("ADDON_LOADED")
 events:RegisterEvent("PLAYER_LOGIN")

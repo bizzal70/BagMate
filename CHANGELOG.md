@@ -1,5 +1,9 @@
 # BagMate
 
+## 1.3.2
+
+- **The controller's B closes the error-copy window** (`/bagmate errors copy`), like Escape and its X. B goes back to its usual job once the window is closed, and at once when a fight starts.
+
 ## 1.3.1
 
 - **One "skip the banker's chat" setting:** with JunkMate 0.47.7 or later, BagMate's tick decides for both, so unticking it now really shows the banker's chat. It still works with BagMate's own window off.

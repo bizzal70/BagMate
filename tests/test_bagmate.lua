@@ -580,3 +580,28 @@ do
     check(H.BorderKeyText({}) == "", "with nothing to say, no key")
     C_Container, JunkMate_TidyBorder = saved, nil
 end
+
+-- 1.3.2: B closes the error-copy window (the shared ErrorLog.lua asks for
+-- ns.CloseWithPadB, which BagMate didn't have).
+do
+    local bound = {}
+    SetOverrideBindingClick = function(owner, _, key, name) bound[owner] = bound[owner] or {}; bound[owner][key] = name end
+    ClearOverrideBindings = function(owner) bound[owner] = nil end
+    local before = #ns.ErrorText()
+    ns.ShowErrorCopy()
+    local copy = BagMateErrorCopy
+    copy.__scripts.OnShow(copy)
+    check(bound[copy] and bound[copy].PAD2 == "BagMateErrorCopyPadClose" and _G.BagMateErrorCopyPadClose,
+        "while the error-copy window is open, B is bound to closing it")
+    _G.BagMateErrorCopyPadClose.__scripts.OnClick(_G.BagMateErrorCopyPadClose)
+    copy.__scripts.OnHide(copy)
+    check(not copy:IsShown() and bound[copy] == nil, "B closes it and is handed back")
+    copy:Show(); copy.__scripts.OnShow(copy)
+    Fire("PLAYER_REGEN_DISABLED")
+    check(bound[copy] == nil, "a fight hands B back at once, with the window still open")
+    Fire("PLAYER_REGEN_ENABLED")
+    check(bound[copy] and bound[copy].PAD2 == "BagMateErrorCopyPadClose", "and borrows it again after the fight")
+    copy:Hide(); copy.__scripts.OnHide(copy)
+    check(#ns.ErrorText() == before, "and opening it noted no error")
+    SetOverrideBindingClick, ClearOverrideBindings = nil, nil
+end
