@@ -74,7 +74,7 @@ function H.PressTidy()
     goButton:Allow(false)
 end
 
-local GROUP_COLOR = { alt = { 0.30, 0.62, 1 }, auction = { 1, 0.8, 0.1 }, vendor = { 1, 0.4, 0.38 }, disenchant = { 0.75, 0.45, 1 }, bank = { 0.35, 0.9, 0.45 } }
+local GROUP_COLOR = { alt = { 0.30, 0.62, 1 }, auction = { 0.15, 0.9, 0.9 }, vendor = { 1, 0.4, 0.38 }, disenchant = { 0.75, 0.45, 1 }, bank = { 0.35, 0.9, 0.45 } }
 
 function view.build(_, parent)
     list = H.List(parent, {

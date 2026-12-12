@@ -1,5 +1,9 @@
 # BagMate
 
+## 1.3.5
+
+- Auction house items are marked teal, matching JunkMate 0.50.1: gold looked the same as the quest border.
+
 ## 1.3.4
 
 - Chat lines now start with the suite's gold-brown name colour, the same as the rest of Bizzal's Forever addons.
