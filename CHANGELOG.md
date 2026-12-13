@@ -1,5 +1,9 @@
 # BagMate
 
+## 1.3.6
+
+- A row's tooltip keeps up with its row: after the list changed, the old item's tooltip stayed over the new one.
+
 ## 1.3.5
 
 - Auction house items are marked teal, matching JunkMate 0.50.1: gold looked the same as the quest border.
