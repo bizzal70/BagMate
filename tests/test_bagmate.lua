@@ -664,3 +664,27 @@ do
     ok = pcall(ns.Print, 5)
     check(ok and PRINTED[#PRINTED] == "|cffd9a066BagMate|r: 5", "ns.Print(5) prints the number")
 end
+
+-- Deleted characters: removed in another addon, or with Remove.
+do
+    local me = PLAYER_GUID
+    local server = me:match("^Player%-(%d+)%-")
+    local old, twin = "Player-" .. server .. "-0AAA", "Player-" .. server .. "-0BBB"
+    local faction = ns.MyFaction()
+    local function Listed(name) for _, e in ipairs(ns.Characters()) do if e.fullName == name then return e end end end
+    ns.db.chars[old] = { fullName = "Gone Wolf", faction = faction, classFile = "WARRIOR", bank = { seen = 100, items = {} } }
+    check(Listed("Gone Wolf"), "a character you have is listed")
+    local savedForgotten = AltGlanceDB.forgotten
+    AltGlanceDB.forgotten = { [old] = 200 }
+    check(not Listed("Gone Wolf"), "removed in AltGlance: gone here too")
+    ns.db.chars[old].seen = 300
+    check(Listed("Gone Wolf"), "played again since: back")
+    ns.db.chars[old].seen = nil
+    AltGlanceDB.forgotten = savedForgotten
+    JunkMateDB = { forgotten = { [old] = 200 } }
+    check(not Listed("Gone Wolf"), "removed in JunkMate: gone here too")
+    JunkMateDB = nil
+    MailMateDB = { forgotten = { [old] = 200 } }
+    check(not Listed("Gone Wolf"), "removed in MailMate: gone here too")
+    MailMateDB, ns.db.chars[old] = nil, nil
+end

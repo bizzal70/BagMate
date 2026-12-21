@@ -1,5 +1,9 @@
 # BagMate
 
+## 1.3.8
+
+- A deleted character you removed in AltGlance, JunkMate or MailMate is gone from BagMate's lists too.
+
 ## 1.3.7
 
 - Deposit leaves gear your SecondOpinion plan wants you to wear in your bags. It offered such a sword with the gear to disenchant.

@@ -52,12 +52,28 @@ function ns.RecordMe()
     record.fullName = FullName() or record.fullName
     record.faction = ns.MyFaction() or record.faction
     record.classFile = Usable(class) and class or record.classFile
+    record.seen = time()
     return record
 end
 
 local function Glance()
     local chars = type(AltGlanceDB) == "table" and AltGlanceDB.chars
     return type(chars) == "table" and chars or {}
+end
+
+-- Whether a character was removed, here or in another of these addons
+-- (AltGlance's x, JunkMate's forget), and hasn't been played since. The game
+-- never tells an addon that a character was deleted.
+local function Gone(key, record)
+    if key == ns.MyKey() then return false end
+    local seen = math.max(tonumber(record.seen) or 0, tonumber(type(record.bank) == "table" and record.bank.seen) or 0,
+        tonumber(type(Glance()[key]) == "table" and Glance()[key].seen) or 0)
+    for _, db in ipairs({ ns.db, type(AltGlanceDB) == "table" and AltGlanceDB or {}, type(JunkMateDB) == "table" and JunkMateDB or {},
+        type(MailMateDB) == "table" and MailMateDB or {} }) do
+        local when = type(db.forgotten) == "table" and tonumber(db.forgotten[key])
+        if when and seen <= when then return true end
+    end
+    return false
 end
 
 -- What a character keeps in the bank, as last known: { items, seen }.
@@ -83,7 +99,7 @@ function ns.Characters()
     if not (me and faction and server and ns.db) then return list end
     local mine = (ns.db.chars and ns.db.chars[me] or {}).fullName or FullName()
     local function Take(key, record)
-        if found[key] or key == me or type(record) ~= "table" then return end
+        if found[key] or key == me or type(record) ~= "table" or Gone(key, record) then return end
         if Server(key) ~= server or record.faction ~= faction then return end
         local full = record.fullName
         if type(full) ~= "string" or full == "" or full == mine then return end
