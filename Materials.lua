@@ -150,7 +150,17 @@ function ns.KindOf(item)
     end
 end
 
+-- Gear your SecondOpinion plan wants you to wear: not for the bank, the mail
+-- or the disenchanter.
+function ns.PlanWants(item)
+    if (item.classID ~= WEAPON and item.classID ~= ARMOR) or type(item.link) ~= "string" then return false end
+    if type(SecondOpinion_PlanMatch) ~= "function" then return false end
+    local ok, lines = pcall(SecondOpinion_PlanMatch, item.link)
+    return ok and lines ~= nil
+end
+
 local function KeptWhy(item, needs, held)
+    if ns.PlanWants(item) then return "your plan wants it worn" end
     if needs[item.name] and (held[item.name] or 0) < needs[item.name] then
         held[item.name] = (held[item.name] or 0) + item.count
         return ("a quest asks for %d"):format(needs[item.name])

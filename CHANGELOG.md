@@ -1,5 +1,9 @@
 # BagMate
 
+## 1.3.7
+
+- Deposit leaves gear your SecondOpinion plan wants you to wear in your bags. It offered such a sword with the gear to disenchant.
+
 ## 1.3.6
 
 - A row's tooltip keeps up with its row: after the list changed, the old item's tooltip stayed over the new one.

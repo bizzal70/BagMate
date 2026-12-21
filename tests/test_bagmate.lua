@@ -319,6 +319,14 @@ JunkMate_KeepInBags = function(id) return id == 2589 end
 H.RefreshDeposit()
 check(Said("JunkMate: to mail or sell"), "and what JunkMate set aside")
 JunkMate_KeepInBags = nil
+-- Gear to disenchant, but not what your SecondOpinion plan wants worn.
+ns.KindsOn().disenchant, box[0][7].quality = true, 2
+check(#ns.DepositPlan("kinds") == 3, "a green sword goes with the gear to disenchant")
+SecondOpinion_PlanMatch = function(link) return link:find("Sword", 1, true) and { "Meets your plan" } or nil end
+H.RefreshDeposit()
+check(#ns.DepositPlan("kinds") == 2 and Said("your plan wants it worn"), "unless your plan wants it worn")
+SecondOpinion_PlanMatch = nil
+ns.KindsOn().disenchant, box[0][7].quality = false, 1
 H.RefreshDeposit()
 local line = Row("Linen Cloth x7")
 Click(line)
