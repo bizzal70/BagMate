@@ -124,6 +124,7 @@ function H.PadGlyph(button)
         H.glyphFrom = "drawn"
     end
     glyph:Hide()
+    glyph.art, glyph.atlas = art, known and atlas or nil
     button.glyph = glyph
 end
 
@@ -630,6 +631,8 @@ function H.Layout()
             -- With the controller: its Y beside the words, which move over.
             local pad = H.PadUI()
             button.glyph:SetShown(pad)
+            local atlas = pad and button.glyph.atlas and ns.PadHints.Atlas("Y")   -- the controller in use
+            if atlas and atlas ~= button.glyph.atlas and pcall(button.glyph.art.SetAtlas, button.glyph.art, atlas) then button.glyph.atlas = atlas end
             button.label:ClearAllPoints()
             button.label:SetPoint("CENTER", pad and 15 or 0, 0)
             button:SetLabel(button.label:GetText() or "")
@@ -637,9 +640,21 @@ function H.Layout()
     end
     for _, layout in ipairs(layouts) do ns.Try("layout", layout, M) end
     if sizeButton then sizeButton:SetLabel(SIZE_LABEL[ns.db.houseSize] or SIZE_LABEL.auto) end
-    if hintText then
-        hintText:SetText(H.PadUI() and "LB RB tabs   A choose   Y green button   B back" .. (ns.db.hideBags ~= false and "" or "   LT RT bags") or "")
-    end
+    H.ShowHint()
+end
+-- The green button Y presses: this tab's own.
+function H.GoTarget()
+    local view = views[H.tab]
+    local go = view and view.go
+    return go and go.allowed ~= false and go:IsVisible() and go or nil
+end
+-- What the buttons do right now, with the pictures of the controller in use.
+function H.ShowHint()
+    if not (hintText and frame) then return end
+    local line = ns.PadHints.Line(frame, { front = "{LB}{RB} Tabs", go = H.GoTarget(), close = "Back",
+        back = ns.db.hideBags == false and "{LT}{RT} Bags" or nil })
+    local text = line and ns.PadHints.Fill(line, 24) or ""
+    if hintText.words ~= text then hintText.words = text; hintText:SetText(text) end
 end
 function H.OnLayout(fn) layouts[#layouts + 1] = fn end
 function H.IsRoomy() return H.M ~= COMPACT end
@@ -832,6 +847,7 @@ local function Create()
     footer:SetPoint("LEFT", 12, 0)
     footer:SetPoint("RIGHT", hintText, "LEFT", -12, 0)
     footer:SetWordWrap(false)
+    ns.PadHints.Watch(frame, H.ShowHint)
 
     -- LB and RB press these; they are never on screen.
     for name, by in pairs({ BagMateHousePrev = -1, BagMateHouseNext = 1 }) do

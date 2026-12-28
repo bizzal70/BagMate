@@ -1,5 +1,11 @@
 # BagMate
 
+## 1.4.0
+
+- **With a controller, the hints at the bottom of the window say what each button does right now,** and change as you move. The pictures match your controller: Cross and Circle on PlayStation, A and B on Xbox, Nintendo's own letters.
+- The Y picture on green buttons follows your controller too.
+- New file: needs a full restart of the game (not just /reload).
+
 ## 1.3.8
 
 - A deleted character you removed in AltGlance, JunkMate or MailMate is gone from BagMate's lists too.

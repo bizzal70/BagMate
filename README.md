@@ -33,6 +33,10 @@ Esc > Options > AddOns > BagMate, or type:
 - With another bank addon installed, BagMate stays out of its way.
 - **Nothing is sent anywhere.** What it remembers is saved on your own computer with the game's other saved settings.
 
+## Controller
+
+With the game's controller menus on, a line at the bottom of the window says what each button does right now, with pictures that match your controller (Xbox, PlayStation or Nintendo).
+
 ## More from this author
 
 Other small addons for World of Warcraft: Forever, all free:
