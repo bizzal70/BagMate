@@ -140,6 +140,13 @@ function view.build(_, parent)
     end)
 end
 
+-- For a new player (PadHints.lua).
+H.AddTips("tidy", {
+    { id = "tidy-list", text = "What JunkMate would move to or from the bank. Choose something to leave it where it is.", at = function() return list.frame end },
+    { id = "tidy-go", text = "{Y} moves the rest. Nothing moves before that.",
+        mouse = "This moves the rest. Nothing moves before that.", at = function() return goButton end },
+})
+
 function view.show() H.RefreshTidy() end
 function view.target()
     if goButton.allowed then return goButton end

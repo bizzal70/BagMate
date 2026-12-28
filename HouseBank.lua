@@ -161,6 +161,12 @@ function view.build(_, parent)
     end)
 end
 
+-- For a new player (PadHints.lua).
+H.AddTips("bank", {
+    { id = "bank-move", text = "Your bank is on the left, your bags on the right. Choose something to move it to the other side.", at = function() return left.frame end },
+    { id = "bank-mode", text = "This says how much a press moves: all of it, one stack, or a number you type.", at = function() return modeButton end },
+})
+
 function view.show() H.RefreshBank() end
 local function FirstRow(list)
     for _, row in ipairs(list.rows) do if row.item and not row.item.head then return row end end

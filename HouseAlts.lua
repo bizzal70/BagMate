@@ -133,6 +133,12 @@ function view.build(_, parent)
         right.frame:SetPoint("BOTTOMRIGHT", 0, 0)
     end)
 end
+-- For a new player (PadHints.lua).
+H.AddTips("alts", {
+    { id = "alts-pick", text = "Choose a character to see what is in their bank. It is as they last left it.", at = function() return left.frame end },
+    { id = "alts-find", text = "Looking for something? Type its name here to see who has it.", at = function() return find end },
+})
+
 function view.show() H.RefreshAlts() end
 function view.target() return left.rows[1] end
 function view.leave() if find then find:ClearFocus() end end

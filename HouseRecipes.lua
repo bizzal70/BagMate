@@ -167,6 +167,13 @@ function view.build(_, parent)
     end)
 end
 
+-- For a new player (PadHints.lua).
+H.AddTips("recipes", {
+    { id = "recipes-pick", text = "Recipes you looked at lately, with what your bank has for them. Choose one to see what it needs.", at = function() return list.frame end },
+    { id = "recipes-go", text = "{Y} takes what one craft needs out of the bank.",
+        mouse = "This takes what one craft needs out of the bank.", at = function() return goButton end },
+})
+
 function view.show() H.RefreshRecipes() end
 function view.target()
     if goButton and goButton.allowed then return goButton end

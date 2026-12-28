@@ -262,6 +262,11 @@ function view.build(_, parent)
     end)
 end
 
+-- For a new player (PadHints.lua).
+H.AddTips("slots", {
+    { id = "slots-pick", text = "Each slot holds one bag, for more room in the bank. Choose a slot to buy it, or to put a bag in it.", at = function() return left.frame end },
+})
+
 function view.show() pending = nil; H.RefreshSlots() end
 function view.target()
     if buyButton:IsShown() and buyButton.allowed and buyButton.game then return buyButton.game end

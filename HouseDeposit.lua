@@ -164,6 +164,13 @@ function view.build(_, parent)
     end)
 end
 
+-- For a new player (PadHints.lua).
+H.AddTips("deposit", {
+    { id = "deposit-kinds", text = "Turn kinds of things on or off here. What goes in the bank shows on the right.", at = function() return left.frame end },
+    { id = "deposit-go", text = "{Y} puts it all in the bank. To keep something, choose it in the list first.",
+        mouse = "This puts it all in the bank. To keep something, choose it in the list first.", at = function() return goButton end },
+})
+
 function view.show()
     skip, mode = {}, "kinds"
     H.RefreshDeposit()
