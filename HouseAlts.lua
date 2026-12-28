@@ -101,6 +101,7 @@ function view.build(_, parent)
             right:ScrollTo(0)
             H.RefreshAlts()
         end,
+        tip = function(thing, row) H.Tip(row, function(tip) ns.AboutCharacter(tip, thing.key, thing.name) end, right.frame) end,
     })
     head = H.Text(parent, "GameFontHighlight")
     right = H.List(parent, {

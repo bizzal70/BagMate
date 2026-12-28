@@ -688,3 +688,48 @@ do
     check(not Listed("Gone Wolf"), "removed in MailMate: gone here too")
     MailMateDB, ns.db.chars[old] = nil, nil
 end
+
+-- The strip along the bottom of the real window: the controller in use and
+-- no room beside it. The window grows, the pages keep their height.
+do
+    local hints, frame = ns.PadHints, H.Frame()
+    local pad, realHeight, heights, bottoms = hints.PadUI, frame.SetSize, {}, {}
+    local width, shown = UIParent.GetWidth, frame.IsVisible
+    UIParent.GetWidth = function() return 1000 end
+    hints.PadUI = function() return true end
+    frame.IsVisible = function() return true end
+    frame.GetRect = function() return 40, 0, 900, 600 end
+    frame.SetSize = function(_, _, h) heights[#heights + 1] = h end
+    H.Layout()
+    check(#heights == 2 and heights[2] > heights[1] and H.stripHeight == heights[2] - heights[1], "strip: the window grows by just the strip")
+    check(frame.padStrip.on and frame.padStrip.__shown, "strip: and it shows")
+    local row = CreateFrame("Button", nil, frame)
+    row.GetParent = function() return frame end
+    row.IsVisible = function() return true end
+    local owners, realOwner = 0, GameTooltip.SetOwner
+    GameTooltip.SetOwner = function() owners = owners + 1 end
+    H.Tip(row, function(tip) tip:SetText("Name"); tip:AddLine("What it does.") end)
+    check(owners == 0 and (frame.padStrip.columns[1].__text or ""):find("What it does.", 1, true), "strip: a tooltip of this window is written there, not opened")
+    hints.PadUI, heights = function() return false end, {}
+    H.Layout()
+    check(#heights == 1 and H.stripHeight == 0 and not frame.padStrip.__shown, "strip: without the controller the window is as it was")
+    hints.PadUI, UIParent.GetWidth, frame.IsVisible, frame.SetSize, frame.GetRect, GameTooltip.SetOwner = pad, width, shown, realHeight, nil, realOwner
+end
+
+-- What is known of a character, for the strip and the tooltips.
+do
+    local savedGlance, savedChars, lines = AltGlanceDB, ns.db.chars, {}
+    local tip = { SetText = function(_, t) lines = { t } end, AddLine = function(_, t) lines[#lines + 1] = t end }
+    ns.db.chars = { k = { fullName = "Test Wolf", level = 9 } }
+    AltGlanceDB = { chars = { k = { class = "Mage", classFile = "MAGE", level = 22, xp = 50, xpMax = 200, money = 12345, zone = "Stormwind City",
+        seen = time() - 7200, bagFree = 8, bagTotal = 40, professions = { { name = "Tailoring", level = 122, max = 150 }, { name = "Fishing", level = 4 } } } } }
+    ns.AboutCharacter(tip, "k", "Test Wolf")
+    local all = table.concat(lines, "/")
+    check(lines[1] == "Test Wolf" and all:find("Level 22 Mage, 25% of the way to 23", 1, true) and all:find("Last in Stormwind City, 2 h ago", 1, true)
+        and all:find("Bags: 8 of 40 free", 1, true) and all:find("Tailoring 122 / 150", 1, true) and all:find("Fishing 4", 1, true) and all:find("Has ", 1, true),
+        "about a character: level, gold, where, bags and professions")
+    AltGlanceDB = nil
+    ns.AboutCharacter(tip, "k", "Test Wolf")
+    check(lines[2] == "Level 9" and lines[3]:find("AltGlance", 1, true), "about a character: without AltGlance, what is known, and where the rest comes from")
+    AltGlanceDB, ns.db.chars = savedGlance, savedChars
+end

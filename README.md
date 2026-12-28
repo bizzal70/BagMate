@@ -37,6 +37,8 @@ Esc > Options > AddOns > BagMate, or type:
 
 With the game's controller menus on, a line at the bottom of the window says what each button does right now, with pictures that match your controller (Xbox, PlayStation or Nintendo).
 
+With a controller, tooltips keep off the window: beside it where there is room. Where there isn't, as on a handheld, a strip along the bottom of the window says what the cursor is on: an item in the game's own words, or what a button does. **X** opens an item's whole tooltip, and X again puts it away.
+
 ## More from this author
 
 Other small addons for World of Warcraft: Forever, all free:

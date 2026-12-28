@@ -112,6 +112,37 @@ function ns.Characters()
     return list
 end
 
+-- What is known of one of your characters, for a tooltip or the strip along
+-- the bottom of the window: AltGlance's notes, else the little kept here.
+function ns.AboutCharacter(tip, key, name)
+    local own, noted = (ns.db.chars or {})[key], Glance()[key]
+    own, noted = type(own) == "table" and own or {}, type(noted) == "table" and noted or {}
+    local color = RAID_CLASS_COLORS and RAID_CLASS_COLORS[noted.classFile or own.classFile or ""] or {}
+    tip:SetText(name or noted.fullName or own.fullName or "?", color.r or 1, color.g or 1, color.b or 1)
+    local level = tonumber(noted.level) or tonumber(own.level)
+    if level then
+        local xp, most = tonumber(noted.xp), tonumber(noted.xpMax)
+        tip:AddLine(("Level %d%s%s"):format(level, type(noted.class) == "string" and (" " .. noted.class) or "",
+            xp and most and most > 0 and (", %d%% of the way to %d"):format(xp / most * 100, level + 1) or ""), 1, 1, 1)
+    end
+    if tonumber(noted.money) then tip:AddLine("Has " .. ns.MoneyText(noted.money), 1, 1, 1) end
+    local seen = tonumber(noted.seen)
+    if type(noted.zone) == "string" and noted.zone ~= "" then
+        tip:AddLine("Last in " .. noted.zone .. (seen and (", " .. ns.Ago(seen)) or ""), 0.8, 0.8, 0.8)
+    elseif seen then
+        tip:AddLine("Last played " .. ns.Ago(seen), 0.8, 0.8, 0.8)
+    end
+    if tonumber(noted.bagFree) and tonumber(noted.bagTotal) then
+        tip:AddLine(("Bags: %d of %d free"):format(noted.bagFree, noted.bagTotal), 0.8, 0.8, 0.8)
+    end
+    for _, profession in ipairs(type(noted.professions) == "table" and noted.professions or {}) do
+        if type(profession) == "table" and type(profession.name) == "string" and tonumber(profession.level) then
+            tip:AddLine(profession.name .. " " .. profession.level .. (tonumber(profession.max) and (" / " .. profession.max) or ""), 1, 0.82, 0)
+        end
+    end
+    if next(noted) == nil then tip:AddLine("With the AltGlance addon you'd see their gold, professions and more here.", 0.6, 0.6, 0.6, true) end
+end
+
 function ns.KeepLink(id, link)
     if type(link) ~= "string" then return end
     ns.db.links = type(ns.db.links) == "table" and ns.db.links or {}

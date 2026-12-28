@@ -463,12 +463,18 @@ end
 
 -- Beside the window, or over `at` where there is no room.
 function H.Tip(owner, fill, at)
+    -- With a controller and no room beside the window: on its strip.
+    if ns.PadHints.Told(owner, fill) then GameTooltip:Hide(); return end
+    -- With a controller: beside the window, by the row, or not until X.
+    local placed = ns.PadHints.Own(owner)
+    if placed == false then return end
     -- Beside the window where there is room (it would cover what it is
     -- about), with the top level with what it is for.
     local right = frame and tonumber(frame:GetRight())
     local scale = frame and (tonumber(frame:GetEffectiveScale()) or 1) / (tonumber(UIParent:GetEffectiveScale()) or 1) or 1
     local top, ownTop = frame and tonumber(frame:GetTop()), tonumber(owner:GetTop())
-    if right and top and ownTop and (tonumber(UIParent:GetWidth()) or 0) - right * scale > 300 then
+    if placed then   -- in its place already
+    elseif right and top and ownTop and (tonumber(UIParent:GetWidth()) or 0) - right * scale > 300 then
         GameTooltip:SetOwner(owner, "ANCHOR_NONE")
         GameTooltip:ClearAllPoints()
         GameTooltip:SetPoint("TOPLEFT", frame, "TOPRIGHT", 6, (ownTop - top) * scale)
@@ -481,6 +487,7 @@ function H.Tip(owner, fill, at)
     end
     pcall(fill, GameTooltip)
     GameTooltip:Show()
+    ns.PadHints.Settle()
 end
 
 -- The line at the bottom: what just happened, or what went wrong.
@@ -618,13 +625,23 @@ function H.Layout()
     if not frame then return end
     local M = Roomy()
     H.M = M
-    frame:SetSize(H.WIDTH, M.height)
-    local scale = M.scale
-    local ok, w, h = pcall(function() return UIParent:GetWidth(), UIParent:GetHeight() end)
-    if ok and type(w) == "number" and type(h) == "number" and w > 0 and h > 0 then
-        scale = math.min(scale, w * 0.96 / H.WIDTH, h * 0.94 / M.height)
+    local function Size(height)
+        frame:SetSize(H.WIDTH, height)
+        local scale = M.scale
+        local ok, w, h = pcall(function() return UIParent:GetWidth(), UIParent:GetHeight() end)
+        if ok and type(w) == "number" and type(h) == "number" and w > 0 and h > 0 then
+            scale = math.min(scale, w * 0.96 / H.WIDTH, h * 0.94 / height)
+        end
+        pcall(frame.SetScale, frame, scale)
     end
-    pcall(frame.SetScale, frame, scale)
+    Size(M.height)
+    -- No room beside it for tooltips: taller, with a strip that says what
+    -- the cursor is on. The pages keep their height.
+    H.stripHeight = ns.PadHints.StripHeight(frame)
+    if H.stripHeight > 0 then Size(M.height + H.stripHeight) end
+    for _, view in pairs(views) do
+        if view.frame then view.frame:SetPoint("BOTTOMRIGHT", -H.PAD, H.FOOT + 4 + H.stripHeight) end
+    end
     for _, button in ipairs(buttons) do
         button:SetHeight(button.tall and M.button + 10 or M.button)
         if button.glyph then
@@ -700,7 +717,7 @@ function H.ShowTab(key)
         if on and not view.frame then
             view.frame = CreateFrame("Frame", nil, frame)
             view.frame:SetPoint("TOPLEFT", H.PAD, -H.HEAD - H.PAD)
-            view.frame:SetPoint("BOTTOMRIGHT", -H.PAD, H.FOOT + 4)
+            view.frame:SetPoint("BOTTOMRIGHT", -H.PAD, H.FOOT + 4 + (H.stripHeight or 0))
             ns.Try("build " .. key, view.build, view, view.frame)
             H.Layout()
         end
@@ -847,6 +864,7 @@ local function Create()
     footer:SetPoint("LEFT", 12, 0)
     footer:SetPoint("RIGHT", hintText, "LEFT", -12, 0)
     footer:SetWordWrap(false)
+    ns.PadHints.Strip(frame, H.FOOT + 4, function() H.Layout() end)
     ns.PadHints.Watch(frame, H.ShowHint)
 
     -- LB and RB press these; they are never on screen.

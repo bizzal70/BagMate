@@ -1,5 +1,11 @@
 # BagMate
 
+## 1.5.0
+
+- **What a thing is, always in sight.** With a controller and no room beside the window for a tooltip, as on a handheld, the window has a strip along the bottom that says what the cursor is on: an item in the game's own words, or what a button does. Nothing to press and nothing covered. With room beside the window, the tooltip sits there. **X Details** opens an item's whole tooltip, with what your other addons add to it; X again puts it away.
+- **Your characters say who they are.** With the cursor on a character on the Your characters tab you see level and class, gold, where and when you last played them, free bag space and professions. Most of it comes from the AltGlance addon.
+- **The game's "Equipped" tooltip no longer lies on top of the window** unless you hold Shift or asked for details with X.
+
 ## 1.4.0
 
 - **With a controller, the hints at the bottom of the window say what each button does right now,** and change as you move. The pictures match your controller: Cross and Circle on PlayStation, A and B on Xbox, Nintendo's own letters.
