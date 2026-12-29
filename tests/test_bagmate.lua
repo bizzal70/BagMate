@@ -238,6 +238,13 @@ H.StepTab(1); H.StepTab(1)
 check(H.Current() == "slots", "LB and RB go past it")
 H.ShowTab("bank")
 
+-- A padlock on the rows of what JunkMate keeps.
+JunkMate_IsKept = function(id) return id == 2770 end
+H.RefreshBank()
+check(Row(H.PADLOCK .. " Copper Ore", In("bank")) and Row("Linen Cloth", In("bank")), "a kept thing has a padlock in the bank window, others don't")
+JunkMate_IsKept = nil
+H.RefreshBank()
+
 -- Moving.
 Click(Row("Copper Ore", In("bank")))
 check(ns.Moving(), "a press starts moving")
@@ -605,6 +612,17 @@ do
         "the key shows only the colours in the bags: " .. text)
     check(text:find("Quest", 1, true) < text:find("JunkMate:", 1, true), "the game's borders first, then JunkMate's")
     check(H.BorderKeyText({}) == "", "with nothing to say, no key")
+    -- What JunkMate keeps: a padlock in the key and the bank window.
+    check(not text:find("Kept", 1, true) and not H.Kept(2770), "no JunkMate that keeps things: no padlock")
+    C_Container.GetContainerItemInfo = function(_, slot) return { quality = 1, itemID = slot } end
+    JunkMate_IsKept = function(id) return id == 3 end
+    text = H.BorderKeyText({ Slot(1), Slot(3) })
+    check(text:find("JunkMate:|r   " .. H.PADLOCK .. " Kept", 1, true), "the key says what the padlock means: " .. text)
+    check(text:find("Common\n|cff999999JunkMate:", 1, true), "JunkMate's part has a line of its own")
+    check(not H.BorderKeyText({ Slot(1) }):find("Kept", 1, true), "only when your bags show one")
+    JunkMate_IsKept = function() error("different") end
+    check(not H.Kept(3), "JunkMate misbehaving is no trouble")
+    JunkMate_IsKept = nil
     C_Container, JunkMate_TidyBorder = saved, nil
 end
 

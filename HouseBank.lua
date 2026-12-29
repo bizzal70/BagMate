@@ -80,7 +80,7 @@ local function MakeList(parent, where)
         fill = function(row, thing)
             row.icon:SetTexture(thing.icon)
             row.icon:SetDesaturated(thing.locked and true or false)
-            row.name:SetText(thing.name)
+            row.name:SetText((H.Kept(thing.id) and H.PADLOCK .. " " or "") .. thing.name)
             row.name:SetTextColor(H.QualityColor(thing.quality))
             row.count:SetText(thing.total > 1 and ("x" .. thing.total) or "")
         end,

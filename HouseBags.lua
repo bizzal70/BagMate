@@ -56,6 +56,15 @@ local QUALITY_KEY = {
 local QUEST_COLOR = { 1, 0.82, 0 }
 local KEY_ORDER = { "quest", "q0", "q1", "q2", "q3", "q4", "bank", "alt", "auction", "disenchant", "vendor" }
 
+-- What JunkMate (0.56.0+) keeps has a padlock. JunkMate puts it on the bag
+-- slots; here for the key, and the bank window's rows.
+H.PADLOCK = "|TInterface\\PetBattles\\PetBattle-LockIcon:16:16|t"
+function H.Kept(itemID)
+    if type(JunkMate_IsKept) ~= "function" or itemID == nil then return false end
+    local ok, kept = pcall(JunkMate_IsKept, itemID)
+    return ok and kept == true
+end
+
 -- The borders on one bag slot: a list of { key, r, g, b, name, why }.
 function H.BordersFor(bag, slot)
     local list = {}
@@ -84,12 +93,16 @@ end
 
 -- The key's text for the slots placed now: one entry per colour shown.
 function H.BorderKeyText(slots)
-    local seen = {}
+    local seen, padlock = {}, false
     for _, spot in ipairs(slots or {}) do
         local button = spot[1]
         if button and button.bagID ~= nil and button.GetID then
             for _, border in ipairs(H.BordersFor(button.bagID, button:GetID())) do
                 if not seen[border[1]] then seen[border[1]] = border end
+            end
+            if not padlock then
+                local ok, info = pcall(C_Container.GetContainerItemInfo, button.bagID, button:GetID())
+                padlock = ok and type(info) == "table" and H.Kept(info.itemID)
             end
         end
     end
@@ -99,13 +112,18 @@ function H.BorderKeyText(slots)
         if border then
             if border.junkMate and not junkMate then
                 junkMate = true
-                parts[#parts + 1] = "|cff999999JunkMate:|r"
+                -- On a line of its own, so no colour is parted from its word.
+                parts[#parts + 1] = "\n|cff999999JunkMate:|r"
             end
             parts[#parts + 1] = Swatch(border[2], border[3], border[4]) .. " " .. border[5]
         end
     end
+    if padlock then
+        if not junkMate then parts[#parts + 1] = "\n|cff999999JunkMate:|r" end
+        parts[#parts + 1] = H.PADLOCK .. " Kept"
+    end
     if #parts == 0 then return "" end
-    return "|cffbbbbbbBorders:|r  " .. table.concat(parts, "   ")
+    return "|cffbbbbbbBorders:|r  " .. (table.concat(parts, "   "):gsub("%s*\n", "\n"))
 end
 function H.BagsOn() return ns.Active() and ns.db.bags ~= false and Game() ~= nil end
 

@@ -1,5 +1,9 @@
 # BagMate
 
+## 1.6.2
+
+- **A padlock on what you keep.** With JunkMate 0.56.0, items on its Keep page show a padlock in your bags and in the bank window, and the key under your bags says what it means. Without JunkMate, nothing changes.
+
 ## 1.6.1
 
 - **Deleted characters go by themselves.** The game is asked who is on your account, so somebody you deleted leaves the lists without AltGlance or anything to remove by hand. What was saved about them is erased.
