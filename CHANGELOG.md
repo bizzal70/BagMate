@@ -1,5 +1,9 @@
 # BagMate
 
+## 1.6.5
+
+- **Fixed: with a controller connected, the chat box could lose the keyboard while you were typing,** and your next keys opened windows instead. The check that frees a stuck controller now waits until you are done typing.
+
 ## 1.6.4
 
 - **With a controller, the options say how to see the banker's chat:** untick the line. Before, they said to hold Shift, which a controller can't do.
