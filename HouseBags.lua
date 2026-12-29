@@ -81,14 +81,20 @@ function H.BordersFor(bag, slot)
         list[#list + 1] = { "q" .. quality, r, g, b, QUALITY_KEY[quality][1], QUALITY_KEY[quality][2] }
     end
     if type(JunkMate_TidyBorder) == "function" then
-        local ok, key, r, g, b, name, why = pcall(JunkMate_TidyBorder, bag, slot)
-        if ok and key and r then list[#list + 1] = { key, r, g, b, name, why, junkMate = true } end
+        local ok, key, r, g, b, name, why, picture = pcall(JunkMate_TidyBorder, bag, slot)
+        if ok and key and r then list[#list + 1] = { key, r, g, b, name, why, junkMate = true, picture = type(picture) == "string" and picture or nil } end
     end
     return list
 end
 
 local function Swatch(r, g, b)
     return ("|TInterface\\Buttons\\WHITE8X8:9:9:0:0:8:8:0:8:0:8:%d:%d:%d|t"):format(r * 255, g * 255, b * 255)
+end
+
+-- A border's picture (JunkMate 0.57.0+), or a square of its color.
+local function Sign(border)
+    if border.picture then return "|T" .. border.picture .. ":16:16|t" end
+    return Swatch(border[2], border[3], border[4])
 end
 
 -- The key's text for the slots placed now: one entry per colour shown.
@@ -115,7 +121,7 @@ function H.BorderKeyText(slots)
                 -- On a line of its own, so no colour is parted from its word.
                 parts[#parts + 1] = "\n|cff999999JunkMate:|r"
             end
-            parts[#parts + 1] = Swatch(border[2], border[3], border[4]) .. " " .. border[5]
+            parts[#parts + 1] = Sign(border) .. " " .. border[5]
         end
     end
     if padlock then
@@ -420,7 +426,7 @@ local function TooltipLine(tooltip)
     for _, border in ipairs(H.BordersFor(owner.bagID, owner:GetID())) do
         if border[6] then
             local who = border.junkMate and "JunkMate border" or "Border"
-            tooltip:AddLine(("%s %s: %s"):format(Swatch(border[2], border[3], border[4]), who, border[6]), border[2], border[3], border[4], true)
+            tooltip:AddLine(("%s %s: %s"):format(Sign(border), who, border[6]), border[2], border[3], border[4], true)
         end
     end
 end

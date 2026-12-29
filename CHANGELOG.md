@@ -1,5 +1,10 @@
 # BagMate
 
+## 1.6.3
+
+- **The key at the bottom of your bags shows JunkMate's pictures** (JunkMate 0.57.0 or newer): a chest for the bank, an envelope to mail to an alt, a gavel for the auction house, a coin for a vendor, a sparkle to disenchant. An item's tooltip shows the same one.
+- American spelling throughout.
+
 ## 1.6.2
 
 - **A padlock on what you keep.** With JunkMate 0.56.0, items on its Keep page show a padlock in your bags and in the bank window, and the key under your bags says what it means. Without JunkMate, nothing changes.
@@ -48,7 +53,7 @@
 
 ## 1.3.4
 
-- Chat lines now start with the suite's gold-brown name colour, the same as the rest of Bizzal's Forever addons.
+- Chat lines now start with the suite's gold-brown name color, the same as the rest of Bizzal's Forever addons.
 - The Options window's ticks and outlines use the suite's gold-brown, like the other addons' Options.
 - **B closes the loot window while BagMate's windows are open.** It's borrowed again once looting ends.
 - Under the hood: a chat line given a number or nothing no longer causes a Lua error.
@@ -72,7 +77,7 @@
 
 ## 1.3.0
 
-- **What the coloured borders mean.** A key at the bottom of the bags shows each border colour in your bags right now: the game's (Quest, Junk, Common, Uncommon, Rare, Epic) and JunkMate's tidy borders (Bank, Mail to alt, Auction, Disenchant, Vendor).
+- **What the colored borders mean.** A key at the bottom of the bags shows each border color in your bags right now: the game's (Quest, Junk, Common, Uncommon, Rare, Epic) and JunkMate's tidy borders (Bank, Mail to alt, Auction, Disenchant, Vendor).
 - **Item tooltips say it too:** an item with a quest border or a JunkMate border gets a line saying what it means, for example "JunkMate border: put it in the bank: your professions use it". JunkMate's part needs JunkMate 0.47.6.
 
 ## 1.2.0
@@ -119,7 +124,7 @@
 
 - **Closed in a fight:** the game is told the window has gone as soon as the fight is over, which frees the controller's buttons and the X prompt (before, the screen had to be tapped).
 - **The game's yellow pointer** is put away if it stays on screen after the window closes.
-- Y passes over a greyed-out green button.
+- Y passes over a grayed-out green button.
 
 ## 1.0.4
 

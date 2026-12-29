@@ -87,7 +87,7 @@ local H = ns.H
 local function Frame(test) for _, f in ipairs(Frames()) do if f.__shown and test(f) then return f end end end
 local function Words(f) local label = rawget(f, "label"); return label and type(label.__text) == "string" and label.__text or "" end
 local function ByLabel(start) return Frame(function(f) return Words(f):sub(1, #start) == start and f.__scripts.OnClick end) or error("no button starting " .. start, 2) end
-local function Click(button) assert(button.allowed ~= false, "pressed a greyed-out button: " .. Words(button)); button.__scripts.OnClick(button) end
+local function Click(button) assert(button.allowed ~= false, "pressed a grayed-out button: " .. Words(button)); button.__scripts.OnClick(button) end
 local function Row(words, test)
     for _, f in ipairs(Frames()) do
         if rawget(f, "item") and rawget(f, "name") and f.name.__text and f.name.__text:find(words, 1, true) and f.__shown and (not test or test(f.item)) then return f end
@@ -609,9 +609,17 @@ do
     local text = H.BorderKeyText({ Slot(1), Slot(2), Slot(3) })
     check(text:find("Quest", 1, true) and text:find("Common", 1, true) and text:find("Junk", 1, true)
         and text:find("JunkMate:", 1, true) and text:find("Bank", 1, true) and not text:find("Epic", 1, true),
-        "the key shows only the colours in the bags: " .. text)
+        "the key shows only the colors in the bags: " .. text)
     check(text:find("Quest", 1, true) < text:find("JunkMate:", 1, true), "the game's borders first, then JunkMate's")
     check(H.BorderKeyText({}) == "", "with nothing to say, no key")
+    check(text:find("WHITE8X8:9:9:0:0:8:8:0:8:0:8:89:229:114|t Bank", 1, true), "an older JunkMate without pictures: a square of its color")
+    local older = JunkMate_TidyBorder
+    JunkMate_TidyBorder = function(bag, slot)
+        local key, r, g, b, name, why = older(bag, slot)
+        if key then return key, r, g, b, name, why, "Interface\\AddOns\\JunkMate\\art\\bank.tga" end
+    end
+    check(H.BorderKeyText({ Slot(2) }):find("|TInterface\\AddOns\\JunkMate\\art\\bank.tga:16:16|t Bank", 1, true), "JunkMate's picture is in the key")
+    JunkMate_TidyBorder = older
     -- What JunkMate keeps: a padlock in the key and the bank window.
     check(not text:find("Kept", 1, true) and not H.Kept(2770), "no JunkMate that keeps things: no padlock")
     C_Container.GetContainerItemInfo = function(_, slot) return { quality = 1, itemID = slot } end

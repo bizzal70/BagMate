@@ -63,6 +63,6 @@ Other small addons for World of Warcraft: Forever, all free:
 - **[RangeShade](https://www.curseforge.com/wow/addons/rangeshade)** shades action buttons red when your target is out of range, and flashes them when they're ready again.
 - **[CooldownMate](https://www.curseforge.com/wow/addons/cooldownmate)** shows only your abilities on cooldown, in one bar you can drag anywhere, with a countdown, and your missing buffs above it. It works with macros and in fights.
 
-## Licence
+## License
 
 MIT. See `LICENSE`.
