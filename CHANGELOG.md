@@ -1,5 +1,10 @@
 # BagMate
 
+## 1.6.1
+
+- **Deleted characters go by themselves.** The game is asked who is on your account, so somebody you deleted leaves the lists without AltGlance or anything to remove by hand. What was saved about them is erased.
+- New file: needs a full restart of the game (not just /reload).
+
 ## 1.6.0
 
 - **Tips for new players, one at a time.** The first time you use the bank window, a short tip along the bottom says what to do on the page you're on, with a gold frame around the button it means. "Got it" (X on a controller) shows the next one, and each tip comes only once. Tips have their own space, so nothing is covered.

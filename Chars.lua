@@ -47,6 +47,8 @@ function ns.RecordMe()
     ns.db.chars = type(ns.db.chars) == "table" and ns.db.chars or {}
     local record = ns.db.chars[key] or {}
     ns.db.chars[key] = record
+    -- Being played, so not deleted: never taken off by itself again.
+    if type(ns.db.absent) == "table" and ns.db.absent[key] then ns.db.absent[key], record.keep = nil, true end
     local _, class = nil, nil
     if UnitClass then _, class = UnitClass("player") end
     record.fullName = FullName() or record.fullName
@@ -62,16 +64,18 @@ local function Glance()
 end
 
 -- Whether a character was removed, here or in another of these addons
--- (AltGlance's x, JunkMate's forget), and hasn't been played since. The game
--- never tells an addon that a character was deleted.
+-- (AltGlance's x, JunkMate's forget) or by ns.CheckAccount, and hasn't been
+-- played since.
 local function Gone(key, record)
     if key == ns.MyKey() then return false end
     local seen = math.max(tonumber(record.seen) or 0, tonumber(type(record.bank) == "table" and record.bank.seen) or 0,
         tonumber(type(Glance()[key]) == "table" and Glance()[key].seen) or 0)
     for _, db in ipairs({ ns.db, type(AltGlanceDB) == "table" and AltGlanceDB or {}, type(JunkMateDB) == "table" and JunkMateDB or {},
         type(MailMateDB) == "table" and MailMateDB or {} }) do
-        local when = type(db.forgotten) == "table" and tonumber(db.forgotten[key])
-        if when and seen <= when then return true end
+        for _, field in ipairs({ "forgotten", "absent" }) do
+            local when = type(db[field]) == "table" and tonumber(db[field][key])
+            if when and seen <= when then return true end
+        end
     end
     return false
 end
@@ -110,6 +114,39 @@ function ns.Characters()
     for key, record in pairs(Glance()) do Take(key, record) end
     table.sort(list, function(a, b) return a.fullName < b.fullName end)
     return list
+end
+
+-- Compares your characters with the ones the game says are on the account
+-- (Roster.lua): deleted ones leave every list, and ones it knows again come
+-- back. True when something changed.
+function ns.CheckAccount()
+    local me = ns.MyKey()
+    if not (ns.db and me and ns.MyFaction() and ns.SweepAccount) then return false end
+    ns.db.absent = type(ns.db.absent) == "table" and ns.db.absent or {}
+    ns.db.known = type(ns.db.known) == "table" and ns.db.known or {}
+    local people = {}
+    for _, entry in ipairs(ns.Characters()) do
+        local own, other = (ns.db.chars or {})[entry.key] or {}, Glance()[entry.key] or {}
+        people[#people + 1] = { key = entry.key, fullName = entry.fullName, keep = own.keep or other.keep,
+            seen = math.max(tonumber(own.seen) or 0, tonumber(other.seen) or 0) }
+    end
+    for key in pairs(ns.db.absent) do
+        local record = (ns.db.chars or {})[key]
+        if type(record) == "table" and type(record.fullName) == "string" and Server(key) == Server(me) and record.faction == ns.MyFaction() then
+            people[#people + 1] = { key = key, fullName = record.fullName, aside = true }
+        end
+    end
+    local changed
+    changed, ns.db.accountCheck = ns.SweepAccount(((ns.db.chars or {})[me] or {}).fullName or FullName(), people, ns.db.absent, ns.db.known)
+    if #ns.EraseGone(ns.db, { "chars" }) > 0 then changed = true end
+    return changed
+end
+function ns.CheckAccountSoon()
+    if not ns.AskAccount then return end
+    ns.AskAccount(function()
+        local ok, changed = ns.Try("CheckAccount", ns.CheckAccount)
+        if ok and changed and ns.H and ns.H.RefreshAlts then ns.Try("RefreshAlts", ns.H.RefreshAlts) end
+    end)
 end
 
 -- What is known of one of your characters, for a tooltip or the strip along
@@ -169,4 +206,11 @@ end
 
 local events = CreateFrame("Frame")
 pcall(events.RegisterEvent, events, "PLAYER_LOGIN")
-events:SetScript("OnEvent", function() if ns.db then ns.Try("RecordMe", ns.RecordMe) end end)
+pcall(events.RegisterEvent, events, "BANKFRAME_OPENED")
+events:SetScript("OnEvent", function(_, event)
+    if not ns.db then return end
+    if event == "BANKFRAME_OPENED" then ns.CheckAccountSoon() return end
+    ns.Try("RecordMe", ns.RecordMe)
+    -- The names on the account come a little after login.
+    if C_Timer and C_Timer.After then C_Timer.After(10, ns.CheckAccountSoon) end
+end)
