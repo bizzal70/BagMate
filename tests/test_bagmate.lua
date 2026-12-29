@@ -904,3 +904,28 @@ do
     check(lines[2] == "Level 9" and lines[3]:find("AltGlance", 1, true), "about a character: without AltGlance, what is known, and where the rest comes from")
     AltGlanceDB, ns.db.chars = savedGlance, savedChars
 end
+
+-- What a controller can't do is said, with what to do instead.
+do
+    local was = ns.PadHints.PadUI
+    local function Pad(on) ns.PadHints.PadUI = function() return on end end
+    local function Banker()
+        for _, row in ipairs(ns.OptionRows()) do
+            row.Refresh()
+            local text = row.label:GetText()
+            if text:find("^Straight to the bank") then return text end
+        end
+    end
+    Pad(true); check(Banker():find("untick to see it", 1, true), "controller: the banker's chat is an untick away, not Shift")
+    Pad(false); check(Banker():find("hold Shift to see it", 1, true), "mouse: it's Shift")
+    Pad(true); ns.ShowErrorCopy()
+    local copy, focus = _G.BagMateErrorCopy, 0
+    copy.box.SetFocus = function() focus = focus + 1 end
+    ns.ShowErrorCopy()
+    check(copy.how:GetText():find("takes a keyboard", 1, true) and copy.how:GetText():find("screenshot", 1, true) and focus == 0,
+        "controller: the bug report page says copying takes a keyboard, and doesn't open one over itself")
+    Pad(false); ns.ShowErrorCopy()
+    check(copy.how:GetText():find("Press Ctrl+C", 1, true) and focus == 1, "mouse: the bug report page as before")
+    copy:Hide()
+    ns.PadHints.PadUI = was
+end

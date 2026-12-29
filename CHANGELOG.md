@@ -1,5 +1,11 @@
 # BagMate
 
+## 1.6.4
+
+- **With a controller, the options say how to see the banker's chat:** untick the line. Before, they said to hold Shift, which a controller can't do.
+- **Your controller's own button names everywhere:** PlayStation and Nintendo controllers get their own button names in X's texts.
+- The page with errors for a bug report says when something takes a keyboard, and that a screenshot of it helps just as much.
+
 ## 1.6.3
 
 - **The key at the bottom of your bags shows JunkMate's pictures** (JunkMate 0.57.0 or newer): a chest for the bank, an envelope to mail to an alt, a gavel for the auction house, a coin for a vendor, a sparkle to disenchant. An item's tooltip shows the same one.
