@@ -631,6 +631,45 @@ do
     JunkMate_IsKept = function() error("different") end
     check(not H.Kept(3), "JunkMate misbehaving is no trouble")
     JunkMate_IsKept = nil
+    -- A name that wasn't loaded when the move began is looked up at the end.
+    do
+        local realFacts = ns.ItemFacts
+        ns.ItemFacts = function() return "Medium Leather" end
+        local done = { items = 20, done = 1, refused = 0, to = "bags", id = 2319, label = "" }
+        check(ns.MovedText(done) == "Into your bags: Medium Leather x20.", "a name loaded late: " .. ns.MovedText(done))
+        done.label = "item 2319"
+        check(ns.MovedText(done) == "Into your bags: Medium Leather x20.", "also when only its number was known")
+        ns.ItemFacts = function() return "something else" end
+        done.label = "Light Leather"
+        check(ns.MovedText(done) == "Into your bags: Light Leather x20.", "a name we had stays")
+        ns.ItemFacts = realFacts
+    end
+    -- A green arrow on upgrades: SwiftQuest judges, JunkMate's option counts.
+    check(not H.IsUpgrade("item:3"), "no SwiftQuest: no upgrades")
+    SwiftQuest_IsUpgrade = function(link) return link == "item:3" end
+    check(H.IsUpgrade("item:3") and not H.IsUpgrade("item:4") and not H.IsUpgrade(nil), "SwiftQuest says what's an upgrade")
+    do
+        local row = CreateFrame("Button"); row.icon = row:CreateTexture()
+        H.MarkUpgrade(row, "item:4")
+        check(not rawget(row, "upgrade"), "no arrow on other gear")
+        H.MarkUpgrade(row, "item:3")
+        check(rawget(row, "upgrade") and row.upgrade:IsShown(), "an arrow on a row's upgrade")
+    end
+    JunkMate_MarksUpgrades = function() return false end
+    check(not H.IsUpgrade("item:3"), "JunkMate's marks turned off: none here either")
+    JunkMate_MarksUpgrades = function() return true end
+    local realInfo = C_Container.GetContainerItemInfo
+    C_Container.GetContainerItemInfo = function(...)
+        local info = realInfo(...)
+        if type(info) == "table" then info = setmetatable({ hyperlink = "item:3" }, { __index = info }) end
+        return info
+    end
+    local words = H.BorderKeyText({ Slot(1) })
+    check(words:find(H.UPGRADE .. " Upgrade", 1, true), "the key says what the arrow means: " .. words)
+    SwiftQuest_IsUpgrade = function() error("different") end
+    check(not H.IsUpgrade("item:3") and not H.BorderKeyText({ Slot(1) }):find("Upgrade", 1, true), "SwiftQuest misbehaving is no trouble")
+    C_Container.GetContainerItemInfo = realInfo
+    SwiftQuest_IsUpgrade, JunkMate_MarksUpgrades = nil, nil
     C_Container, JunkMate_TidyBorder = saved, nil
 end
 

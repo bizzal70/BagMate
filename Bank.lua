@@ -329,7 +329,7 @@ function ns.Move(steps, label, to)
     if run or #steps == 0 then return false end
     local ok, why = ns.CanMove()
     if not ok then return false, why end
-    run = { steps = steps, at = 1, done = 0, items = 0, refused = 0, label = label, to = to }
+    run = { steps = steps, at = 1, done = 0, items = 0, refused = 0, label = label, to = to, id = steps[1].item and steps[1].item.id }
     driver.wait = STEP
     driver:Show()
     ns.BankChanged("moving", run)
@@ -361,9 +361,12 @@ end
 -- What a finished run says, and whether it is bad news.
 function ns.MovedText(done)
     local parts = {}
+    -- A name the game hadn't loaded when the move began: it has by now.
+    local label = done.label
+    if done.id and type(label) == "string" and (label == "" or label:find("^item %d+$")) then label = ns.ItemFacts(done.id) end
     if done.items > 0 then
         parts[1] = ("%s %s."):format(done.to == "bank" and "Put in the bank:" or "Into your bags:",
-            done.label and ("%s%s"):format(done.label, done.items > 1 and (" x" .. done.items) or "") or ns.Plural(done.done, "stack"))
+            label and ("%s%s"):format(label, done.items > 1 and (" x" .. done.items) or "") or ns.Plural(done.done, "stack"))
     end
     if done.refused > 0 then parts[#parts + 1] = ("The game wouldn't move %s."):format(ns.Plural(done.refused, "stack")) end
     if done.why == "asked" then parts[#parts + 1] = "Stopped."

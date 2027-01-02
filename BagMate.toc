@@ -3,7 +3,7 @@
 ## Notes: A clean bank window and clean bags for keyboard, controller and touch: move things in a press, put materials in all at once, and see what each of your characters keeps. Type /bagmate.
 ## Author: bizzal70
 ## Category: Bizzal's Forever Toolkit
-## Version: 1.6.7
+## Version: 1.7.0
 ## SavedVariables: BagMateDB
 ## OptionalDeps: AltGlance, JunkMate
 ## IconTexture: Interface\Icons\INV_Misc_Bag_10

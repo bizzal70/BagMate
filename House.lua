@@ -168,6 +168,7 @@ end
 -- click(item, row), tip(item, row). Mouse wheel, a finger or the mouse
 -- dragging the rows, and the game's controller navigation all scroll it.
 function H.List(parent, options)
+    -- (H.MarkUpgrade in HouseBags.lua puts an arrow on a row's picture.)
     local list = { items = {}, rows = {}, shown = 0 }
     local head = options.columns and not options.noHead and 24 or 0
     local box = H.Panel(parent)
@@ -371,6 +372,7 @@ function H.List(parent, options)
                 row:ClearAllPoints()
                 row:SetPoint("TOPLEFT", 0, -(index - 1) * height)
                 row.icon:SetSize(height - 8, height - 8)
+                if row.upgrade then row.upgrade:Hide() end
                 row.more = index > count
                 row.item = not row.more and self.items[index] or nil
                 -- A heading among the items: { head = "its words" }.

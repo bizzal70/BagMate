@@ -65,6 +65,34 @@ function H.Kept(itemID)
     return ok and kept == true
 end
 
+-- Gear that would be an upgrade for the character being played (SwiftQuest
+-- judges it) has the game's green arrow. JunkMate (0.59.0+) puts it on the
+-- bag slots; here for the key, and the rows of the bank window. JunkMate's
+-- option to mark upgrades counts for both.
+H.UPGRADE = "|A:bags-greenarrow:16:15|a"
+function H.IsUpgrade(link)
+    if type(SwiftQuest_IsUpgrade) ~= "function" or type(link) ~= "string" then return false end
+    if type(JunkMate_MarksUpgrades) == "function" then
+        local ok, on = pcall(JunkMate_MarksUpgrades)
+        if ok and on == false then return false end
+    end
+    local ok, upgrade = pcall(SwiftQuest_IsUpgrade, link)
+    return ok and upgrade == true
+end
+
+-- The arrow in the top left corner of a row's picture. H.List hides it
+-- again before a row shows something else.
+function H.MarkUpgrade(row, link)
+    if not H.IsUpgrade(link) then return end
+    if not row.upgrade then
+        row.upgrade = row:CreateTexture(nil, "OVERLAY")
+        row.upgrade:SetAtlas("bags-greenarrow")
+        row.upgrade:SetSize(14, 15)
+        row.upgrade:SetPoint("TOPLEFT", row.icon, "TOPLEFT", -3, 3)
+    end
+    row.upgrade:Show()
+end
+
 -- The borders on one bag slot: a list of { key, r, g, b, name, why }.
 function H.BordersFor(bag, slot)
     local list = {}
@@ -99,7 +127,8 @@ end
 
 -- The key's text for the slots placed now: one entry per colour shown.
 function H.BorderKeyText(slots)
-    local seen, padlock = {}, false
+    local seen, padlock, upgrade = {}, false, false
+    local arrows = type(JunkMate_MarksUpgrades) == "function"
     for _, spot in ipairs(slots or {}) do
         local button = spot[1]
         if button and button.bagID ~= nil and button.GetID then
@@ -109,6 +138,10 @@ function H.BorderKeyText(slots)
             if not padlock then
                 local ok, info = pcall(C_Container.GetContainerItemInfo, button.bagID, button:GetID())
                 padlock = ok and type(info) == "table" and H.Kept(info.itemID)
+            end
+            if arrows and not upgrade then
+                local ok, info = pcall(C_Container.GetContainerItemInfo, button.bagID, button:GetID())
+                upgrade = ok and type(info) == "table" and H.IsUpgrade(info.hyperlink)
             end
         end
     end
@@ -126,7 +159,12 @@ function H.BorderKeyText(slots)
     end
     if padlock then
         if not junkMate then parts[#parts + 1] = "\n|cff999999JunkMate:|r" end
+        junkMate = true
         parts[#parts + 1] = H.PADLOCK .. " Kept"
+    end
+    if upgrade then
+        if not junkMate then parts[#parts + 1] = "\n|cff999999JunkMate:|r" end
+        parts[#parts + 1] = H.UPGRADE .. " Upgrade"
     end
     if #parts == 0 then return "" end
     return "|cffbbbbbbBorders:|r  " .. (table.concat(parts, "   "):gsub("%s*\n", "\n"))

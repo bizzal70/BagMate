@@ -9,6 +9,7 @@ A clean bank window and clean bags for World of Warcraft: Forever, in place of t
 - **Deposit:** put your materials in the bank all at once.
 - **Tidy up:** with JunkMate installed, its plan for the bank, run from here.
 - **Padlocks:** with JunkMate 0.56.0, what you chose to keep on its Keep page has a padlock in your bags and the bank window.
+- **Green arrows:** with SwiftQuest, gear that would be an upgrade for you has a green arrow on its picture in the bank window. With JunkMate too, also in your bags.
 - **Recipes:** with AuctionMate installed, the recipes you looked at lately whose reagents are in your bank. Choose one and press Take for one craft (Y on a controller).
 - **Bank slots:** buy slots and change the bags in them.
 - **Your characters:** what each one keeps in their bank.

@@ -191,7 +191,7 @@ function ns.ItemFacts(id)
     local name, icon, quality
     if C_Item and C_Item.GetItemInfo then
         local ok, itemName, _, itemQuality = pcall(C_Item.GetItemInfo, id)
-        if ok and Usable(itemName) then name, quality = itemName, itemQuality end
+        if ok and Usable(itemName) and itemName ~= "" then name, quality = itemName, itemQuality end
     end
     if C_Item and C_Item.GetItemIconByID then
         local ok, texture = pcall(C_Item.GetItemIconByID, id)
@@ -199,7 +199,7 @@ function ns.ItemFacts(id)
     end
     local link = (type(ns.db.links) == "table" and ns.db.links[id])
         or (type(AltGlanceDB) == "table" and type(AltGlanceDB.itemLinks) == "table" and AltGlanceDB.itemLinks[id])
-    if not name and type(link) == "string" then name = link:match("%[(.-)%]") end
+    if not name and type(link) == "string" then name = link:match("%[(.+)%]") end
     return name or ("item " .. tostring(id)), icon, quality
 end
 

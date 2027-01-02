@@ -129,6 +129,7 @@ function view.build(_, parent)
             row.icon:SetDesaturated((thing.skipped or thing.kept) and true or false)
             row.name:SetText(thing.item.name .. (thing.amount > 1 and (" x" .. thing.amount) or ""))
             if thing.skipped or thing.kept then row.name:SetTextColor(0.55, 0.55, 0.55) else row.name:SetTextColor(H.QualityColor(thing.item.quality)) end
+            H.MarkUpgrade(row, thing.item.link)
             row.state:SetText(thing.kept and ("|cffbbbbbb" .. thing.kept .. "|r") or (thing.skipped and "|cffffb040left out|r" or ""))
         end,
         click = function(thing)

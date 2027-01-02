@@ -82,6 +82,7 @@ local function MakeList(parent, where)
             row.icon:SetDesaturated(thing.locked and true or false)
             row.name:SetText((H.Kept(thing.id) and H.PADLOCK .. " " or "") .. thing.name)
             row.name:SetTextColor(H.QualityColor(thing.quality))
+            H.MarkUpgrade(row, thing.stacks[1] and thing.stacks[1].link)
             row.count:SetText(thing.total > 1 and ("x" .. thing.total) or "")
         end,
         click = function(thing) H.PressThing(thing, where) end,

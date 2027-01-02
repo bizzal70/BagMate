@@ -1,5 +1,11 @@
 # BagMate
 
+## 1.7.0
+
+- **A green arrow on upgrades** in the bank window: gear that would be an upgrade for you has it in the top left corner of its picture, on the Bank and Deposit tabs. It needs SwiftQuest, which judges what's an upgrade.
+- With JunkMate 0.59.0, your bags have the same arrow, and the key at the bottom of the bags says what it means. JunkMate's option to mark upgrades turns it off in both.
+- **Fixed: "Into your bags: x20." without a name,** when you moved something before the game had loaded its name.
+
 ## 1.6.7
 
 - **Fixed: the controller's yellow arrow could float outside the window** when a list was scrolled with the mouse wheel or the scroll bar. The cursor now moves along to the nearest line you can see.
